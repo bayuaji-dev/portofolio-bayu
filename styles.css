@@ -1307,24 +1307,82 @@ ul {
   }
 }
 
-/* Print Friendly */
+/* Print Friendly — Matches Dark Portfolio Aesthetic */
+@page {
+  size: A4;
+  margin: 10mm;
+  background: #0e1418;
+}
+
 @media print {
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
   .site-header,
   .hero-cta,
-  .hero-grid-bg,
-  .link-btn,
+  #printBtn,
+  .project-foot,
   .modal-backdrop,
-  .toast {
+  .toast,
+  .skip-link {
     display: none !important;
   }
 
+  html,
   body {
-    background: #fff;
-    color: #000;
+    background-color: #0e1418 !important;
+    color: var(--text-primary) !important;
+    background-attachment: scroll !important;
+  }
+
+  .container {
+    width: 100%;
+    max-width: none;
+  }
+
+  .hero {
+    padding: 36px 0 32px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .hero-layout {
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 24px;
   }
 
   .section {
-    padding: 22px 0;
+    padding: 28px 0;
+  }
+
+  .section-head {
+    margin-bottom: 18px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .projects-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 14px;
+  }
+
+  .project-media {
+    height: 140px;
+  }
+
+  .project-body {
+    padding: 14px;
+  }
+
+  .skills-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 14px;
   }
 
   .profile-card,
@@ -1333,7 +1391,24 @@ ul {
   .skill-card,
   .edu-card,
   .contact-box {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     box-shadow: none !important;
     break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .profile-card {
+    background: var(--surface) !important;
+    border: 1px solid var(--border-strong) !important;
+  }
+
+  .contact-box {
+    padding: 24px;
+  }
+
+  .site-footer {
+    padding: 18px 0;
+    border-top: 1px solid var(--border);
   }
 }
