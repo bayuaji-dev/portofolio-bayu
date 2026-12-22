@@ -673,14 +673,8 @@ ul {
 /* Projects */
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
-}
-
-@media (max-width: 980px) {
-  .projects-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
 }
 
 @media (max-width: 680px) {
@@ -730,6 +724,11 @@ ul {
 .project-media img[src*="line-follower.jfif"],
 .modal-visual img[src*="line-follower.jfif"] {
   object-position: center 55%;
+}
+
+.project-media img[src*="jejakbaca-infographic.jpg"],
+.modal-visual img[src*="jejakbaca-infographic.jpg"] {
+  object-position: top center;
 }
 
 .diagram-wrap {
@@ -1224,6 +1223,22 @@ ul {
   object-fit: cover;
 }
 
+.modal-tip-item--full {
+  grid-column: 1 / -1;
+}
+
+.modal-tip-item--full img {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center;
+}
+
+.modal-tip-item--natural img {
+  aspect-ratio: auto;
+  height: auto;
+  object-fit: contain;
+}
+
 @media (max-width: 680px) {
   .modal-tip-grid {
     grid-template-columns: 1fr;
@@ -1387,7 +1402,7 @@ ul {
   }
 
   .projects-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
+    grid-template-columns: repeat(2, 1fr) !important;
     gap: 14px;
   }
 

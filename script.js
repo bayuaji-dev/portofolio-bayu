@@ -53,6 +53,9 @@ const I18N = {
     "p3.roleTag": "Best Project Award",
     "p3.desc": "A wearable emergency-alert wristband that detects SOS hand gestures directly on an ESP32-S3 using a Random Forest TinyML model (0.9297 F1-Score), verified by MAX30102 heart-rate gating and synced in real time to a React caregiver dashboard via Firebase.",
 
+    "p4.roleTag": "IoT & UX Research",
+    "p4.desc": "An integrated Smart Reading Lamp (ESP32-CAM, LED, white noise) and gamified mobile app designed to reduce digital distractions for students, achieving a 92.8% SUS usability score.",
+
     "exp.kicker": "02 / TRACK RECORD",
     "exp.title": "Experience & Leadership",
     "exp.industrialLabel": "Industrial Experience",
@@ -130,6 +133,9 @@ const I18N = {
 
     "p3.roleTag": "Best Project Award",
     "p3.desc": "Gelang pintar darurat yang mendeteksi gestur tangan SOS langsung pada ESP32-S3 menggunakan model TinyML Random Forest (F1-Score 0,9297), terverifikasi detak jantung MAX30102, dan terhubung real-time ke dashboard caregiver React melalui Firebase.",
+
+    "p4.roleTag": "IoT & Riset UX",
+    "p4.desc": "Ekosistem Smart Reading Lamp (ESP32-CAM, LED, white noise) dan aplikasi mobile gamifikasi untuk mengurangi distraksi digital mahasiswa, meraih skor usability SUS 92,8%.",
 
     "exp.kicker": "02 / REKAM JEJAK",
     "exp.title": "Pengalaman & Kepemimpinan",
@@ -313,6 +319,59 @@ const PROJECT_DETAILS = {
         }
       }
     ]
+  },
+  "jejak-baca": {
+    date: "2026",
+    title: "Jejak Baca — Smart Reading Lamp & App",
+    badge: { en: "IoT & UX Research", id: "IoT & Riset UX" },
+    mediaId: "media-jejak-baca",
+    overview: {
+      en: "A student reading-focus ecosystem that pairs a portable Smart Reading Lamp with a gamified mobile app to reduce digital distractions and eye strain. Built using a Design Thinking workflow grounded in a 59-respondent survey (71.1% experienced screen eye fatigue, 64.4% needed a quieter environment, and 47.5% reported frequent digital distraction).",
+      id: "Ekosistem pendukung fokus membaca mahasiswa yang menggabungkan Smart Reading Lamp portabel dengan aplikasi mobile gamifikasi untuk mengurangi distraksi digital dan kelelahan mata. Dikembangkan dengan metode Design Thinking berdasarkan survei terhadap 59 responden (71,1% mengalami kelelahan mata, 64,4% membutuhkan lingkungan tenang, dan 47,5% sering terdistraksi secara digital)."
+    },
+    bullets: {
+      en: [
+        "Engineered a portable, clip-on Smart Reading Lamp combining an ESP32-CAM, mini camera, adjustable LED, potentiometer, white noise module, switch, and battery inside a compact folding arm mount.",
+        "Implemented automatic physical page-turn tracking via the lamp's camera synced in real time to the Jejak Baca app, eliminating manual logging.",
+        "Designed a full reading ecosystem featuring daily streaks, levels and badges, synced e-book/audiobook playback, local reader communities, and quiet-place recommendations.",
+        "Evaluated through user testing with strong outcomes: 71% improvement in reading quality, 85% increase in reading interest, and a 92.8% System Usability Scale (SUS) score."
+      ],
+      id: [
+        "Merancang Smart Reading Lamp portabel berpenjepit buku yang mengintegrasikan ESP32-CAM, kamera mini, LED, potensiometer, modul white noise, saklar, dan baterai pada tangkai lipat.",
+        "Menghadirkan pelacakan halaman otomatis melalui kamera pada lampu yang langsung tersinkronisasi secara real-time ke aplikasi Jejak Baca tanpa pencatatan manual.",
+        "Membangun ekosistem aplikasi lengkap berisi sistem streak dan gamifikasi, baca digital & audiobook lanjutan halaman fisik, komunitas pembaca lokal, serta rekomendasi tempat membaca yang tenang.",
+        "Diuji kepada pengguna dengan hasil kuat: peningkatan kualitas membaca 71%, peningkatan minat membaca 85%, dan skor System Usability Scale (SUS) 92,8%."
+      ]
+    },
+    tags: [
+      "ESP32-CAM",
+      "Camera Mini",
+      "LED & Potentiometer",
+      "White Noise",
+      "Design Thinking",
+      "Gamification App"
+    ],
+    tipImages: [
+      {
+        src: "assets/jejakbaca-team.jpg",
+        alt: "Jejak Baca Team Documentation Photo",
+        full: true,
+        caption: {
+          en: "Team Documentation — Jejak Baca Project",
+          id: "Dokumentasi Tim — Proyek Jejak Baca"
+        }
+      },
+      {
+        src: "assets/jejakbaca-infographic.jpg",
+        alt: "Jejak Baca Complete Project Infographic",
+        full: true,
+        natural: true,
+        caption: {
+          en: "Full Project Infographic — Method, Hardware & Impact (SUS 92.8%)",
+          id: "Infografis Lengkap — Metode, Hardware & Dampak (SUS 92,8%)"
+        }
+      }
+    ]
   }
 };
 
@@ -440,7 +499,7 @@ function openProjectModal(projectId) {
     tipEl.innerHTML = data.tipImages
       .map(
         (img) => `
-      <figure class="modal-tip-item">
+      <figure class="modal-tip-item${img.full ? " modal-tip-item--full" : ""}${img.natural ? " modal-tip-item--natural" : ""}">
         <img src="${img.src}" alt="${img.alt}" />
         <figcaption class="modal-tip-caption">${img.caption[currentLang]}</figcaption>
       </figure>`
