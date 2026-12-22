@@ -842,6 +842,32 @@ ul {
 .project-foot {
   margin-top: auto;
   padding-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.project-ext-link {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.project-ext-link:hover {
+  color: var(--accent);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modal-ext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Experience & Leadership */

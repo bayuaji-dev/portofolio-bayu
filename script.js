@@ -351,6 +351,15 @@ const PROJECT_DETAILS = {
       "Design Thinking",
       "Gamification App"
     ],
+    externalLinks: [
+      {
+        href: "https://www.figma.com/design/WfrZJ1zjIK4waM3PdRcnSM/readingfootprint?node-id=0-1&t=KTq0QhZANlfQ11f2-1",
+        label: {
+          en: "Open in Figma",
+          id: "Buka di Figma"
+        }
+      }
+    ],
     tipImages: [
       {
         src: "assets/jejakbaca-team.jpg",
@@ -492,6 +501,27 @@ function openProjectModal(projectId) {
     li.textContent = t;
     tagsEl.appendChild(li);
   });
+
+  const actionsEl = document.getElementById("modalActions");
+  if (actionsEl) {
+    if (data.externalLinks && data.externalLinks.length > 0) {
+      actionsEl.innerHTML = data.externalLinks
+        .map(
+          (link) => `
+        <a class="btn btn-secondary modal-ext-btn" href="${link.href}" target="_blank" rel="noopener noreferrer">
+          <span>${link.label[currentLang]}</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7M9 7h8v8"></path>
+          </svg>
+        </a>`
+        )
+        .join("");
+      actionsEl.hidden = false;
+    } else {
+      actionsEl.innerHTML = "";
+      actionsEl.hidden = true;
+    }
+  }
 
   const tipEl = document.getElementById("modalTip");
   if (data.tipImages && data.tipImages.length > 0) {
