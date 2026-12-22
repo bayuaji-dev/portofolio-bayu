@@ -157,9 +157,16 @@
           </p>
         </div>
 
+        <div class="project-tabs" role="tablist" aria-label="Filter projects">
+          <button type="button" class="project-tab is-active" role="tab" aria-selected="true" data-filter="all" data-i18n="projects.tabAll">All</button>
+          <button type="button" class="project-tab" role="tab" aria-selected="false" data-filter="iot" data-i18n="projects.tabIot">IoT &amp; AI</button>
+          <button type="button" class="project-tab" role="tab" aria-selected="false" data-filter="robotics" data-i18n="projects.tabRobotics">Robotics</button>
+          <button type="button" class="project-tab" role="tab" aria-selected="false" data-filter="ux" data-i18n="projects.tabUx">UX &amp; App</button>
+        </div>
+
         <div class="projects-grid">
           <!-- Project 1: Line Follower Robot -->
-          <article class="project-card" data-project="line-follower">
+          <article class="project-card" data-project="line-follower" data-category="robotics">
             <div class="project-media" id="media-line-follower">
               <div class="diagram-wrap">
                 <span class="diagram-badge" data-i18n="diagram.chassisLabel">CONCEPT SKETCH · CHASSIS</span>
@@ -231,7 +238,7 @@
           </article>
 
           <!-- Project 2: IoT Pond Water Quality -->
-          <article class="project-card" data-project="iot-pond">
+          <article class="project-card" data-project="iot-pond" data-category="iot">
             <div class="project-media" id="media-iot-pond">
               <div class="diagram-wrap">
                 <span class="diagram-badge diagram-badge-award" data-i18n="diagram.iotLabel">SYSTEM BLOCK · BEST OF THE BEST</span>
@@ -314,7 +321,7 @@
           </article>
 
           <!-- Project 3: HelpBand -->
-          <article class="project-card" data-project="helpband">
+          <article class="project-card" data-project="helpband" data-category="iot">
             <div class="project-media" id="media-helpband">
               <img class="real-photo" src="assets/helpband-poster.jpg" alt="HelpBand — Smart SOS Gesture Wristband Poster" />
             </div>
@@ -347,7 +354,7 @@
           </article>
 
           <!-- Project 4: Jejak Baca -->
-          <article class="project-card" data-project="jejak-baca">
+          <article class="project-card" data-project="jejak-baca" data-category="ux">
             <div class="project-media" id="media-jejak-baca">
               <img class="real-photo" src="assets/jejakbaca-infographic.jpg" alt="Jejak Baca — Smart Reading Lamp &amp; Gamified Ecosystem Infographic" />
             </div>

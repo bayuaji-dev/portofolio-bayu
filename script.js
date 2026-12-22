@@ -40,6 +40,10 @@ const I18N = {
     "projects.title": "Hardware & Automation Projects",
     "projects.sub": "Click any project to inspect my role, hardware scope, and system block diagram.",
     "projects.inspect": "View details",
+    "projects.tabAll": "All",
+    "projects.tabIot": "IoT & AI",
+    "projects.tabRobotics": "Robotics",
+    "projects.tabUx": "UX & App",
 
     "diagram.chassisLabel": "CONCEPT SKETCH · CHASSIS",
     "diagram.iotLabel": "SYSTEM BLOCK · BEST OF THE BEST",
@@ -121,6 +125,10 @@ const I18N = {
     "projects.title": "Proyek Hardware & Otomasi",
     "projects.sub": "Klik proyek untuk melihat peran teknis, ruang lingkup komponen, dan diagram blok sistem.",
     "projects.inspect": "Lihat detail",
+    "projects.tabAll": "Semua",
+    "projects.tabIot": "IoT & AI",
+    "projects.tabRobotics": "Robotika",
+    "projects.tabUx": "UX & App",
 
     "diagram.chassisLabel": "SKETSA KONSEP · SASIS",
     "diagram.iotLabel": "BLOK SISTEM · BEST OF THE BEST",
@@ -587,6 +595,21 @@ document.addEventListener("DOMContentLoaded", () => {
       e.currentTarget.setAttribute("href", SITE_MEDIA.cvPdfPath);
       e.currentTarget.setAttribute("download", "CV_Bayu_Aji_Wahyu_Utomo.pdf");
     }
+  });
+
+  document.querySelectorAll(".project-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const filter = tab.dataset.filter;
+      document.querySelectorAll(".project-tab").forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      document.querySelectorAll(".project-card").forEach((card) => {
+        const show = filter === "all" || card.dataset.category === filter;
+        card.hidden = !show;
+      });
+    });
   });
 
   document.querySelectorAll(".project-open-btn").forEach((btn) => {
