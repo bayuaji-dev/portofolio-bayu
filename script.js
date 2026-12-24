@@ -565,6 +565,38 @@ document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(currentLang);
   applyOptionalMedia();
 
+  // Snappy editorial opening intro
+  const intro = document.getElementById("pageIntro");
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (intro && !prefersReduced) {
+    setTimeout(() => {
+      intro.classList.add("is-done");
+      document.body.classList.add("intro-ready");
+      setTimeout(() => intro.remove(), 600);
+    }, 850);
+  } else {
+    if (intro) intro.remove();
+    document.body.classList.add("intro-ready");
+  }
+
+  // Click ripple interaction on buttons & tabs
+  if (!prefersReduced) {
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest(".btn, .project-tab, .chip-btn, .icon-btn");
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const ripple = document.createElement("span");
+      ripple.className = "click-ripple";
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      target.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 580);
+    });
+  }
+
   document.getElementById("langToggle").addEventListener("click", () => {
     applyLanguage(currentLang === "en" ? "id" : "en");
   });
