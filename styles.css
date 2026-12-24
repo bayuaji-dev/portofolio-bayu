@@ -1756,6 +1756,96 @@ body.intro-ready .profile-card {
   .click-ripple {
     display: none;
   }
+
+  .scroll-progress {
+    display: none;
+  }
+}
+
+/* =========================================================
+   Luxury Micro-Effects (Spotlight, Shimmer, Scroll Bar)
+   ========================================================= */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, rgba(82, 184, 204, 0.35), var(--accent), #a8e6f2);
+  box-shadow: 0 0 10px rgba(82, 184, 204, 0.45);
+  z-index: 250;
+  pointer-events: none;
+}
+
+.project-card,
+.timeline-card,
+.skill-card,
+.edu-card,
+.profile-card,
+.contact-box {
+  position: relative;
+  overflow: hidden;
+}
+
+.project-card::before,
+.timeline-card::before,
+.skill-card::before,
+.edu-card::before,
+.profile-card::before,
+.contact-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(82, 184, 204, 0.11),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.project-card:hover::before,
+.timeline-card:hover::before,
+.skill-card:hover::before,
+.edu-card:hover::before,
+.profile-card:hover::before,
+.contact-box:hover::before {
+  opacity: 1;
+}
+
+.project-card > *,
+.timeline-card > *,
+.skill-card > *,
+.edu-card > *,
+.profile-card > *,
+.contact-box > * {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-primary:hover::after {
+  transform: translateX(130%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1803,6 +1893,7 @@ body.intro-ready .profile-card {
 
   .site-header,
   .page-intro,
+  .scroll-progress,
   .hero-cta,
   #printBtn,
   .project-tabs,

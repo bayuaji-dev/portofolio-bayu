@@ -656,6 +656,32 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") closeProjectModal();
   });
 
+  // Subtle luxury effects: scroll progress bar + cursor spotlight
+  if (!prefersReduced) {
+    const progressBar = document.createElement("div");
+    progressBar.className = "scroll-progress";
+    progressBar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(progressBar);
+
+    const updateProgress = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0;
+      progressBar.style.transform = `scaleX(${ratio})`;
+    };
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    updateProgress();
+
+    document.addEventListener("pointermove", (e) => {
+      const card = e.target.closest(
+        ".project-card, .timeline-card, .skill-card, .edu-card, .profile-card, .contact-box"
+      );
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
+  }
+
   // Subtle editorial scroll-reveal
   const revealTargets = document.querySelectorAll(
     ".section-head, .project-card, .timeline-card, .skill-card, .edu-card, .contact-box"
