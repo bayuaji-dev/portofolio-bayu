@@ -87,8 +87,8 @@ const I18N = {
     "edu.courseLabel": "Relevant Coursework",
 
     "contact.kicker": "05 / GET IN TOUCH",
-    "contact.title": "Ready to contribute as an Automation & Instrumentation Intern.",
-    "contact.sub": "Available for a 6-month internship starting February 2027. Feel free to reach out directly via email or LinkedIn.",
+    "contact.title": "Open to engineering collaborations and new opportunities.",
+    "contact.sub": "Always excited to build, learn, and contribute to meaningful projects. Feel free to reach out directly via email or LinkedIn.",
     "contact.copyEmail": "Copy Email",
 
     "footer.note": "Klaten, Central Java · Purwakarta Campus",
@@ -172,8 +172,8 @@ const I18N = {
     "edu.courseLabel": "Mata Kuliah Relevan",
 
     "contact.kicker": "05 / HUBUNGI SAYA",
-    "contact.title": "Siap berkontribusi sebagai Automation & Instrumentation Intern.",
-    "contact.sub": "Tersedia untuk program magang 6 bulan mulai Februari 2027. Silakan hubungi langsung melalui email atau LinkedIn.",
+    "contact.title": "Terbuka untuk kolaborasi teknik dan peluang baru.",
+    "contact.sub": "Selalu antusias untuk membangun, belajar, dan berkontribusi dalam proyek yang bermakna. Silakan hubungi langsung melalui email atau LinkedIn.",
     "contact.copyEmail": "Salin Email",
 
     "footer.note": "Klaten, Jawa Tengah · Kampus Purwakarta",
@@ -623,4 +623,26 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeProjectModal();
   });
+
+  // Subtle editorial scroll-reveal
+  const revealTargets = document.querySelectorAll(
+    ".section-head, .project-card, .timeline-card, .skill-card, .edu-card, .contact-box"
+  );
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -32px 0px" }
+    );
+    revealTargets.forEach((el) => {
+      el.classList.add("reveal-on-scroll");
+      observer.observe(el);
+    });
+  }
 });
