@@ -697,15 +697,34 @@ function initWorkshop() {
   baseboardRing.position.y = 0.09;
   scene.add(baseboardRing);
 
-  [0.19, 2.05, WALL_HEIGHT - 0.08].forEach((ty, idx) => {
-    const trim = new THREE.Mesh(
-      new THREE.TorusGeometry(ROOM_RADIUS - 0.055, idx === 2 ? 0.032 : 0.016, 8, 96),
-      brassMat
-    );
-    trim.rotation.x = Math.PI / 2;
-    trim.position.y = ty;
-    scene.add(trim);
-  });
+  // Gold/brass architectural wall trims (open arcs at y=2.05 & cornice so they never cut across the window)
+  const trimBase = new THREE.Mesh(
+    new THREE.TorusGeometry(ROOM_RADIUS - 0.055, 0.016, 8, 96),
+    brassMat
+  );
+  trimBase.rotation.x = Math.PI / 2;
+  trimBase.position.y = 0.19;
+  scene.add(trimBase);
+
+  const trimMidGap = 0.28;
+  const trimMid = new THREE.Mesh(
+    new THREE.TorusGeometry(ROOM_RADIUS - 0.055, 0.016, 8, 96, Math.PI * 2 - trimMidGap * 2),
+    brassMat
+  );
+  trimMid.rotation.x = Math.PI / 2;
+  trimMid.rotation.z = Math.PI / 2 + trimMidGap;
+  trimMid.position.y = 2.05;
+  scene.add(trimMid);
+
+  const trimTopGap = 0.22;
+  const trimTop = new THREE.Mesh(
+    new THREE.TorusGeometry(ROOM_RADIUS - 0.055, 0.032, 8, 96, Math.PI * 2 - trimTopGap * 2),
+    brassMat
+  );
+  trimTop.rotation.x = Math.PI / 2;
+  trimTop.rotation.z = Math.PI / 2 + trimTopGap;
+  trimTop.position.y = WALL_HEIGHT - 0.08;
+  scene.add(trimTop);
 
   // Full ribbed observatory dome enclosing ceiling (0°-360°)
   const domeGeo = new THREE.SphereGeometry(ROOM_RADIUS, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -799,7 +818,7 @@ function initWorkshop() {
   // 2. Hero Arched Night-Sky Window (0° Front Bay)
   // =================================================================
   const winGroup = new THREE.Group();
-  winGroup.position.set(0, 0.85, -ROOM_RADIUS + 0.14);
+  winGroup.position.set(0, 0.85, -ROOM_RADIUS + 0.24);
 
   const skyBacking = new THREE.Mesh(
     new THREE.PlaneGeometry(3.2, 4.15),
@@ -853,6 +872,9 @@ function initWorkshop() {
   const winArch = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.085, 12, 42, Math.PI), ironMat);
   winArch.position.set(0, 2.48, 0.08);
   winGroup.add(winArch);
+  const winSill = new THREE.Mesh(new THREE.BoxGeometry(3.36, 0.08, 0.22), brassMat);
+  winSill.position.set(0, -0.02, 0.06);
+  winGroup.add(winSill);
   [-1.56, -0.52, 0.52, 1.56].forEach((mx) => {
     const h = Math.abs(mx) > 1.2 ? 2.52 : 3.96;
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.055, h, 0.09), ironMat);
