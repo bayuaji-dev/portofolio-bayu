@@ -23,7 +23,7 @@ const I18N = {
     "home.statement": "Building industrial control systems, embedded hardware, and practical IoT devices from wiring to firmware.",
     "home.cta": "Projects",
 
-    "work.title": "Selected Work",
+    "work.title": "Project",
     "work.sub": "4 builds across robotics, embedded IoT, and product design.",
     "work.filterAll": "All",
     "work.filterIot": "IoT & AI",
@@ -98,7 +98,7 @@ const I18N = {
     "home.statement": "Mengerjakan sistem kontrol industri, hardware embedded, dan perangkat IoT dari wiring hingga firmware.",
     "home.cta": "Proyek",
 
-    "work.title": "Proyek Pilihan",
+    "work.title": "Project",
     "work.sub": "4 karya di bidang robotika, IoT embedded, dan desain produk.",
     "work.filterAll": "Semua",
     "work.filterIot": "IoT & AI",
