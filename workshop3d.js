@@ -979,14 +979,28 @@ function initWorkshop() {
   const telescope = new THREE.Group();
   telescope.position.set(0.78, 0, -2.45);
   telescope.rotation.y = -0.36;
+  const upVec = new THREE.Vector3(0, 1, 0);
+  const hubTop = new THREE.Vector3(0, 1.6, 0);
   for (let i = 0; i < 3; i++) {
     const angle = (i * Math.PI * 2) / 3 + 0.25;
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.022, 1.85, 10), walnutMat);
-    leg.position.set(Math.sin(angle) * 0.42, 0.86, Math.cos(angle) * 0.42);
-    leg.rotation.z = -Math.sin(angle) * 0.34;
-    leg.rotation.x = Math.cos(angle) * 0.34;
+    const anchor = new THREE.Vector3(Math.sin(angle) * 0.08, hubTop.y, Math.cos(angle) * 0.08);
+    const foot = new THREE.Vector3(Math.sin(angle) * 0.62, 0.0, Math.cos(angle) * 0.62);
+    const dir = new THREE.Vector3().subVectors(anchor, foot);
+    const len = dir.length();
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.02, len, 12), walnutMat);
+    leg.position.addVectors(anchor, foot).multiplyScalar(0.5);
+    leg.quaternion.setFromUnitVectors(upVec, dir.normalize());
+    leg.castShadow = true;
     telescope.add(leg);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.04, 10), brassMat);
+    tip.position.set(foot.x, 0.02, foot.z);
+    telescope.add(tip);
+    addContactShadow(telescope, foot.x, 0.004, foot.z, 0.22, 0.22, 0.55);
   }
+  const spreader = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.025, 3), brassMat);
+  spreader.position.y = 0.72;
+  spreader.rotation.y = 0.25;
+  telescope.add(spreader);
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.16, 16), brassMat);
   hub.position.y = 1.65;
   const yoke = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.36, 12), brassMat);
