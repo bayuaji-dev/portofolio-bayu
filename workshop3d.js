@@ -658,11 +658,17 @@ function initWorkshop() {
   setTimeout(onResize, 120);
 
   let lastTime = performance.now();
+  let firstFrameSent = false;
   function animate(now) {
     if (!running) return;
     rafId = requestAnimationFrame(animate);
     const delta = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
+
+    if (!firstFrameSent) {
+      firstFrameSent = true;
+      window.dispatchEvent(new CustomEvent("workshop3d-ready"));
+    }
 
     if (flyingTo) {
       const t = Math.min((now - flyingTo.startTime) / flyingTo.duration, 1);
@@ -732,12 +738,13 @@ function initWorkshop() {
   }
 
   function playIntroDolly() {
-    camera.position.copy(INTRO_CAM_POS);
+    const startPos = camera.position.clone().lerp(INTRO_CAM_POS, 0.72);
+    camera.position.copy(startPos);
     controls.target.copy(DEFAULT_TARGET);
     flyingTo = {
       startTime: performance.now(),
-      duration: 1350,
-      fromPos: INTRO_CAM_POS.clone(),
+      duration: 1250,
+      fromPos: startPos,
       fromTarget: DEFAULT_TARGET.clone(),
       toPos: DEFAULT_CAM_POS.clone(),
       toTarget: DEFAULT_TARGET.clone()

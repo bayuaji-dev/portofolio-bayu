@@ -547,11 +547,20 @@ function fallbackCopy(text) {
 
 function initOpening() {
   const screen = document.getElementById("openingScreen");
+  const hud = document.getElementById("openingHud");
+  const inner = document.getElementById("openingInner");
+  const titleEl = document.getElementById("openingTitle");
+  const statusEl = document.getElementById("openingStatus");
+  const meterFill = document.getElementById("openingMeterFill");
+  const meterPct = document.getElementById("openingMeterPct");
+  const coordsEl = document.getElementById("hudCoords");
   const enterBtn = document.getElementById("openingEnter");
   const overlay = document.getElementById("homeOverlay");
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isFinePointer = window.matchMedia("(pointer: fine)").matches;
 
   const revealHome = () => {
+    document.body.classList.add("intro-landed");
     if (overlay) overlay.classList.add("is-revealed");
   };
 
@@ -561,39 +570,146 @@ function initOpening() {
     return;
   }
 
+  // 1. Fast kinetic character scramble/decode reveal (~750ms)
+  const finalTitle = (titleEl && titleEl.dataset.text) || "Bayu Aji Wahyu Utomo";
+  const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  if (titleEl) {
+    const startScramble = performance.now();
+    const scrambleDur = 760;
+    const stepScramble = (now) => {
+      const p = Math.min((now - startScramble) / scrambleDur, 1);
+      const locked = Math.floor(p * finalTitle.length);
+      let out = "";
+      for (let i = 0; i < finalTitle.length; i++) {
+        const ch = finalTitle[i];
+        if (ch === " " || i < locked) {
+          out += ch;
+        } else {
+          out += glyphs[Math.floor(Math.random() * glyphs.length)];
+        }
+      }
+      titleEl.textContent = out;
+      if (p < 1) {
+        requestAnimationFrame(stepScramble);
+      } else {
+        titleEl.textContent = finalTitle;
+      }
+    };
+    requestAnimationFrame(stepScramble);
+  }
+
+  // 2. Fast calibration progress beam (00 -> 100% in ~1.15s)
+  let pct = 0;
+  let readyDone = false;
+  const setProgress = (val) => {
+    pct = Math.max(pct, Math.min(100, Math.round(val)));
+    if (meterFill) meterFill.style.width = `${pct}%`;
+    if (meterPct) meterPct.textContent = `${String(pct).padStart(2, "0")}%`;
+    if (pct >= 100 && !readyDone) {
+      readyDone = true;
+      if (statusEl) {
+        statusEl.textContent = "READY";
+        statusEl.classList.add("is-ready");
+      }
+    }
+  };
+
+  const progStart = performance.now();
+  const progDur = 1150;
+  const tickProgress = (now) => {
+    if (readyDone) return;
+    const t = Math.min((now - progStart) / progDur, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    setProgress(eased * 100);
+    if (t < 1) requestAnimationFrame(tickProgress);
+  };
+  requestAnimationFrame(tickProgress);
+
+  window.addEventListener(
+    "workshop3d-ready",
+    () => setProgress(100),
+    { once: true }
+  );
+
+  // 3. Subtle damped desktop mouse parallax & live HUD coordinates
+  let parallaxRaf = 0;
+  let targetX = 0;
+  let targetY = 0;
+  let curX = 0;
+  let curY = 0;
   let closed = false;
+
+  const onMove = (e) => {
+    if (closed) return;
+    const nx = e.clientX / window.innerWidth - 0.5;
+    const ny = e.clientY / window.innerHeight - 0.5;
+    targetX = nx;
+    targetY = ny;
+    if (coordsEl) {
+      coordsEl.textContent = `X:${String(Math.round(e.clientX)).padStart(4, "0")} · Y:${String(Math.round(e.clientY)).padStart(4, "0")}`;
+    }
+    if (enterBtn) {
+      const r = enterBtn.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy);
+      if (dist < 110) {
+        enterBtn.style.transform = `translate(${(dx * 0.14).toFixed(1)}px, ${(dy * 0.18).toFixed(1)}px)`;
+      } else {
+        enterBtn.style.transform = "";
+      }
+    }
+  };
+
+  if (isFinePointer) {
+    window.addEventListener("mousemove", onMove, { passive: true });
+    const updateParallax = () => {
+      if (closed) return;
+      curX += (targetX - curX) * 0.08;
+      curY += (targetY - curY) * 0.08;
+      if (hud) {
+        hud.style.transform = `translate3d(${(curX * -8).toFixed(2)}px, ${(curY * -8).toFixed(2)}px, 0)`;
+      }
+      if (inner) {
+        inner.style.transform = `translate3d(${(curX * 10).toFixed(2)}px, ${(curY * 10).toFixed(2)}px, 0)`;
+      }
+      parallaxRaf = requestAnimationFrame(updateParallax);
+    };
+    parallaxRaf = requestAnimationFrame(updateParallax);
+  }
+
+  // 4. Cinematic ~850ms "rack focus" exit sequence
   const dismiss = () => {
     if (closed) return;
     closed = true;
+    cancelAnimationFrame(parallaxRaf);
+    window.removeEventListener("mousemove", onMove);
+    if (enterBtn) enterBtn.style.transform = "";
+
+    setProgress(100);
     screen.classList.add("is-closing");
+
     if (window.Workshop3D && typeof window.Workshop3D.playIntroDolly === "function") {
       window.Workshop3D.playIntroDolly();
     }
-    setTimeout(revealHome, 550);
-    setTimeout(() => screen.remove(), 800);
-  };
 
-  const timer = setTimeout(dismiss, 1950);
+    setTimeout(revealHome, 520);
+    setTimeout(() => screen.remove(), 900);
+  };
 
   if (enterBtn) {
     enterBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      clearTimeout(timer);
       dismiss();
     });
   }
-
-  screen.addEventListener("click", () => {
-    clearTimeout(timer);
-    dismiss();
-  });
 
   window.addEventListener(
     "keydown",
     (e) => {
       if (closed) return;
-      if (e.key === "Enter" || e.key === "Escape" || e.key === " ") {
-        clearTimeout(timer);
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
         dismiss();
       }
     },
