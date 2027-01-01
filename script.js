@@ -824,8 +824,39 @@ function closeDossierOrHome() {
   window.location.hash = "#/home";
 }
 
+// Centralized logo asset map (swap paths or extensions here)
+const LOGO_ASSETS = {
+  upi: "assets/logos/upi.png",
+  smk: "assets/logos/smk-leonardo.png",
+  hima: "assets/logos/himatronika.png",
+  bem: "assets/logos/bem-rema.png",
+  metastro: "assets/logos/metastro.png",
+  plkm: "assets/logos/plkm.png"
+};
+
+function initPopupLogos() {
+  document.querySelectorAll(".logo-slot").forEach((slot) => {
+    const key = slot.dataset.logo;
+    const mono = slot.dataset.mono || "";
+    const src = LOGO_ASSETS[key];
+    if (!src) {
+      slot.textContent = mono;
+      return;
+    }
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = mono;
+    img.addEventListener("error", () => {
+      slot.textContent = mono;
+    });
+    slot.innerHTML = "";
+    slot.appendChild(img);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(currentLang);
+  initPopupLogos();
   parseRoute();
   initOpening();
 

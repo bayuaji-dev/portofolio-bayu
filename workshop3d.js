@@ -719,6 +719,80 @@ function initWorkshop() {
   topLed.position.set(0, 0.74, 0.082);
   board.add(topLed);
 
+  // Centralized logo config for 3D pinboard CanvasTextures
+  const LOGO_CONFIG = {
+    upi: { src: "assets/logos/upi.png", mono: "UPI" },
+    smk: { src: "assets/logos/smk-leonardo.png", mono: "SL" },
+    hima: { src: "assets/logos/himatronika.png", mono: "HM" },
+    bem: { src: "assets/logos/bem-rema.png", mono: "BR" },
+    metastro: { src: "assets/logos/metastro.png", mono: "MT" },
+    plkm: { src: "assets/logos/plkm.png", mono: "PLKM" }
+  };
+  const loadedLogos = {};
+
+  function toGrayscaleCanvas(img) {
+    const oc = document.createElement("canvas");
+    oc.width = img.naturalWidth || 64;
+    oc.height = img.naturalHeight || 64;
+    const octx = oc.getContext("2d");
+    octx.drawImage(img, 0, 0, oc.width, oc.height);
+    try {
+      const id = octx.getImageData(0, 0, oc.width, oc.height);
+      const d = id.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const g = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+        d[i] = g;
+        d[i + 1] = g;
+        d[i + 2] = g;
+      }
+      octx.putImageData(id, 0, 0);
+    } catch {
+      // Cross-origin or empty fallback: return untouched image canvas
+    }
+    return oc;
+  }
+
+  function drawMonoLogo(ctx, key, x, y, size) {
+    const entry = loadedLogos[key];
+    const mono = (LOGO_CONFIG[key] && LOGO_CONFIG[key].mono) || "";
+    if (entry && entry.canvas) {
+      const w = entry.canvas.width;
+      const h = entry.canvas.height;
+      const ratio = w / Math.max(h, 1);
+      let dw = size;
+      let dh = size;
+      if (ratio > 1) dh = size / ratio;
+      else dw = size * ratio;
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(entry.canvas, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.strokeStyle = "rgba(23, 22, 20, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, size, size);
+      ctx.fillStyle = "rgba(23, 22, 20, 0.62)";
+      ctx.font = `600 ${Math.max(8, Math.round(size * 0.34))}px 'IBM Plex Mono', monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(mono, x + size / 2, y + size / 2 + 0.5);
+      ctx.restore();
+    }
+  }
+
+  Object.keys(LOGO_CONFIG).forEach((key) => {
+    const im = new Image();
+    im.onload = () => {
+      loadedLogos[key] = { canvas: toGrayscaleCanvas(im) };
+      refreshBoardTextures();
+    };
+    im.onerror = () => {
+      loadedLogos[key] = { canvas: null };
+    };
+    im.src = LOGO_CONFIG[key].src;
+  });
+
   // ONE Single Creative Editorial Dossier Sheet (compact, centered on board)
   const SHEET_W = 1.24;
   const SHEET_H = 0.7;
@@ -848,6 +922,8 @@ function initWorkshop() {
       ctx.fillStyle = "#171614";
       ctx.font = "700 22px 'DM Sans', sans-serif";
       ctx.fillText(title, railX + 26, y + 18);
+      if (i === 0) drawMonoLogo(ctx, "smk", railX + 290, y - 4, 24);
+      if (i === 2) drawMonoLogo(ctx, "upi", railX + 290, y - 4, 24);
 
       ctx.fillStyle = "#5C5852";
       ctx.font = "400 17px 'DM Sans', sans-serif";
@@ -997,9 +1073,10 @@ function initWorkshop() {
     ctx.fillStyle = "#171614";
     ctx.fillRect(38, 70, c.width - 76, 1.5);
 
+    drawMonoLogo(ctx, "bem", 38, 86, 28);
     ctx.fillStyle = "#171614";
     ctx.font = "700 20px 'DM Sans', sans-serif";
-    ctx.fillText("BEM REMA Kampus UPI di Purwakarta", 38, 108);
+    ctx.fillText("BEM REMA Kampus UPI di Purwakarta", 76, 108);
     ctx.fillStyle = "#C88A4B";
     ctx.font = "500 15px 'IBM Plex Mono', monospace";
     ctx.fillText(isId ? "1 thn" : "1 yr", c.width - 105, 108);
@@ -1012,24 +1089,34 @@ function initWorkshop() {
     ctx.fillStyle = "rgba(23, 22, 20, 0.12)";
     ctx.fillRect(38, 190, c.width - 76, 1);
 
+    drawMonoLogo(ctx, "hima", 38, 206, 28);
     ctx.fillStyle = "#171614";
     ctx.font = "700 20px 'DM Sans', sans-serif";
-    ctx.fillText("HIMATRONIKA-AI", 38, 228);
+    ctx.fillText("HIMATRONIKA-AI", 76, 228);
     ctx.fillStyle = "#C88A4B";
     ctx.font = "500 15px 'IBM Plex Mono', monospace";
     ctx.fillText(isId ? "2 thn" : "2 yrs", c.width - 105, 228);
 
     const himaRoles = [
-      "· Head of Organizational Resource Dev.  (Feb 2026 – Dec 2026)",
-      "· Steering Committee – METASTRO 2026  (Jun 2026 – Oct 2026)",
-      "· Staff of Organizational Development  (Jan 2025 – Jan 2026)",
-      "· Chief Executive – METASTRO 2025  (Jun 2025 – Oct 2025)",
-      "· Event Staff – Trisula Suaka 2025  (Apr 2025 – Jun 2025)",
-      "· Event Staff – Algoritmia 2.0  (Jan 2025 – Mar 2025)"
+      { text: "Head of Organizational Resource Dev.  (Feb 2026 – Dec 2026)", logo: null },
+      { text: "Steering Committee – METASTRO 2026  (Jun 2026 – Oct 2026)", logo: "metastro" },
+      { text: "Staff of Organizational Development  (Jan 2025 – Jan 2026)", logo: null },
+      { text: "Chief Executive – METASTRO 2025  (Jun 2025 – Oct 2025)", logo: "metastro" },
+      { text: "Event Staff – Trisula Suaka 2025  (Apr 2025 – Jun 2025)", logo: null },
+      { text: "Event Staff – Algoritmia 2.0  (Jan 2025 – Mar 2025)", logo: null },
+      { text: "PLKM", logo: "plkm" }
     ];
     ctx.fillStyle = "#2E2B27";
     ctx.font = "500 16px 'DM Sans', sans-serif";
-    himaRoles.forEach((r, i) => ctx.fillText(r, 46, 262 + i * 32));
+    himaRoles.forEach((r, i) => {
+      const ry = 258 + i * 30;
+      if (r.logo) {
+        drawMonoLogo(ctx, r.logo, 46, ry - 14, 18);
+        ctx.fillText(r.text, 72, ry);
+      } else {
+        ctx.fillText(`· ${r.text}`, 46, ry);
+      }
+    });
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
