@@ -1086,38 +1086,63 @@ function initWorkshop() {
     lightPos: new THREE.Vector3(-2.05, 2.55, -0.85)
   });
 
-  // Project Prop 3: HelpBand Wristband Stand (desk left)
+  // Project Prop 3: HelpBand Miniature Wristwatch (resting on desk left, matching real prototype)
   const bandProp = new THREE.Group();
-  bandProp.position.set(-1.26, 0.97, -0.34);
-  const bBase = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.032, 22), graphiteMat);
-  bBase.position.y = 0.016;
-  const bPost = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 14), metalLightMat);
-  bPost.position.y = 0.115;
-  const bStrap = new THREE.Mesh(
-    new THREE.TorusGeometry(0.1, 0.022, 14, 28),
-    new THREE.MeshStandardMaterial({ color: 0x151514, roughness: 0.78 })
-  );
-  bStrap.position.set(0, 0.28, 0);
-  bStrap.rotation.y = 0.48;
-  const bShell = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.072, 0.044), graphiteMat);
-  bShell.position.set(0.036, 0.29, 0.092);
-  bShell.rotation.y = 0.48;
-  const bTrim = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.01, 0.046), brassMat);
-  bTrim.position.set(0.036, 0.326, 0.092);
-  bTrim.rotation.y = 0.48;
+  bandProp.position.set(-1.24, 0.97, -0.32);
+  bandProp.rotation.y = 0.55;
+
+  // Wide woven matte-black velcro strap loop (wristwatch silhouette)
+  const strapMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.94, metalness: 0.04 });
+  const strapGeo = new THREE.CylinderGeometry(0.115, 0.115, 0.072, 32, 1, true);
+  strapGeo.rotateX(Math.PI / 2);
+  strapGeo.scale(1.18, 0.82, 1);
+  const bStrapOuter = new THREE.Mesh(strapGeo, strapMat);
+  bStrapOuter.position.set(0, 0.1, 0);
+  bStrapOuter.material.side = THREE.DoubleSide;
+
+  // Curved inner strap thickness ring so it reads solid from every angle
+  const strapEdgeGeo = new THREE.TorusGeometry(0.115, 0.008, 8, 32);
+  strapEdgeGeo.scale(1.18, 0.82, 1);
+  const bStrapFront = new THREE.Mesh(strapEdgeGeo, strapMat);
+  bStrapFront.position.set(0, 0.1, 0.036);
+  const bStrapBack = new THREE.Mesh(strapEdgeGeo, strapMat);
+  bStrapBack.position.set(0, 0.1, -0.036);
+
+  // Screenless rectangular slate-blue top housing (3D-printed PLA look)
+  const blueShellMat = new THREE.MeshStandardMaterial({ color: 0x3b5873, roughness: 0.68, metalness: 0.08 });
+  const whiteBaseMat = new THREE.MeshStandardMaterial({ color: 0xe6e2da, roughness: 0.78, metalness: 0.02 });
+  const bShell = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.068, 0.11), blueShellMat);
+  bShell.position.set(0, 0.212, 0);
+
+  // White bottom base plate housing the MAX30102 optical sensor
+  const bWhiteBase = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.018, 0.106), whiteBaseMat);
+  bWhiteBase.position.set(0, 0.172, 0);
+
+  // Tiny recessed MAX30102 sensor window under the white plate
+  const bSensor = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.006, 0.034), graphiteMat);
+  bSensor.position.set(0.005, 0.162, 0);
+
+  // Side slide switch + USB-C port detail on blue shell
+  const bSwitch = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.012, 0.008), metalLightMat);
+  bSwitch.position.set(-0.038, 0.214, 0.058);
+  const bUsbC = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.01, 0.008), new THREE.MeshStandardMaterial({ color: 0x0d0d0d, roughness: 0.4 }));
+  bUsbC.position.set(0.032, 0.214, 0.058);
+
+  // Subtle brass LED dot on top-left corner
   const bLed = new THREE.Mesh(
-    new THREE.SphereGeometry(0.008, 8, 8),
-    new THREE.MeshStandardMaterial({ color: 0xffc88a, emissive: 0xc88a4b, emissiveIntensity: 1.6 })
+    new THREE.SphereGeometry(0.006, 8, 8),
+    new THREE.MeshStandardMaterial({ color: 0xffc88a, emissive: 0xc88a4b, emissiveIntensity: 1.5 })
   );
-  bLed.position.set(0.055, 0.29, 0.112);
-  bandProp.add(bBase, bPost, bStrap, bShell, bTrim, bLed);
+  bLed.position.set(-0.05, 0.247, 0.025);
+
+  bandProp.add(bStrapOuter, bStrapFront, bStrapBack, bShell, bWhiteBase, bSensor, bSwitch, bUsbC, bLed);
   registerStation(bandProp, {
     route: "#/work/helpband",
     title: { en: "HelpBand", id: "HelpBand" },
     preview: { en: "0.9297 F1-Score · TinyML SOS", id: "0.9297 F1-Score · TinyML SOS" },
-    focusPos: new THREE.Vector3(-0.98, 1.52, 0.65),
-    focusTarget: new THREE.Vector3(-1.26, 1.24, -0.34),
-    lightPos: new THREE.Vector3(-1.26, 1.48, -0.05)
+    focusPos: new THREE.Vector3(-0.96, 1.46, 0.58),
+    focusTarget: new THREE.Vector3(-1.24, 1.12, -0.32),
+    lightPos: new THREE.Vector3(-1.24, 1.45, -0.04)
   });
 
   // Project Prop 4: Jejak Baca (articulated reading lamp + open book + clip-on ESP32-CAM)
