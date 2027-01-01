@@ -689,13 +689,23 @@ function initWorkshop() {
   cylWall.receiveShadow = true;
   scene.add(cylWall);
 
-  // Continuous flush dark-stone baseboard ring
+  // Continuous flush dark-stone baseboard ring + subtle gold/brass architectural wall trims
   const baseboardRing = new THREE.Mesh(
     new THREE.CylinderGeometry(ROOM_RADIUS - 0.04, ROOM_RADIUS - 0.04, 0.18, 64, 1, true),
     new THREE.MeshStandardMaterial({ color: COLORS.baseboard, roughness: 0.9, side: THREE.BackSide })
   );
   baseboardRing.position.y = 0.09;
   scene.add(baseboardRing);
+
+  [0.19, 2.05, WALL_HEIGHT - 0.08].forEach((ty, idx) => {
+    const trim = new THREE.Mesh(
+      new THREE.TorusGeometry(ROOM_RADIUS - 0.055, idx === 2 ? 0.032 : 0.016, 8, 96),
+      brassMat
+    );
+    trim.rotation.x = Math.PI / 2;
+    trim.position.y = ty;
+    scene.add(trim);
+  });
 
   // Full ribbed observatory dome enclosing ceiling (0°-360°)
   const domeGeo = new THREE.SphereGeometry(ROOM_RADIUS, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -718,17 +728,72 @@ function initWorkshop() {
   oculus.position.y = WALL_HEIGHT + DOME_HEIGHT - 0.18;
   scene.add(oculus);
 
-  // Slender suspended brass ring lamp high above the desk
-  const pendantRod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.75, 8), brassMat);
-  pendantRod.position.y = WALL_HEIGHT + DOME_HEIGHT - 1.55;
-  scene.add(pendantRod);
-  const pendantRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.88, 0.028, 10, 40),
-    new THREE.MeshStandardMaterial({ color: 0xffd092, emissive: 0xc88a4b, emissiveIntensity: 1.5, roughness: 0.3 })
+  // Classic 6-Arm Brass Chandelier (overhead hero lighting fixture)
+  const chandelier = new THREE.Group();
+  chandelier.position.set(0, 5.25, 0);
+  const chanChain = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 3.0, 10), brassMat);
+  chanChain.position.y = 1.6;
+  const chanCanopy = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.14, 0.08, 20), brassMat);
+  chanCanopy.position.y = 3.02;
+  const chanCol = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.68, 16), brassMat);
+  chanCol.position.y = 0.08;
+  const crystalMat = new THREE.MeshPhysicalMaterial({ color: 0xf4eee2, transparent: true, opacity: 0.55, roughness: 0.08, metalness: 0.1, clearcoat: 1.0 });
+  const chanBowl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 14), crystalMat);
+  chanBowl.position.y = -0.24;
+  const chanFinial = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.14, 12), brassMat);
+  chanFinial.rotation.x = Math.PI;
+  chanFinial.position.y = -0.4;
+  const shadeMat = new THREE.MeshStandardMaterial({ color: 0xfff0d6, emissive: 0xffc67a, emissiveIntensity: 1.45, roughness: 0.65, side: THREE.DoubleSide, toneMapped: false });
+  const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff6e5, emissive: 0xffd28c, emissiveIntensity: 2.6, toneMapped: false });
+
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI * 2) / 6;
+    const arm = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.014, 8, 24, Math.PI * 0.62), brassMat);
+    arm.position.set(Math.cos(a) * 0.36, 0.16, Math.sin(a) * 0.36);
+    arm.rotation.y = -a;
+    arm.rotation.z = Math.PI * 1.1;
+    const cupX = Math.cos(a) * 0.72;
+    const cupZ = Math.sin(a) * 0.72;
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.025, 0.09, 14), crystalMat);
+    cup.position.set(cupX, 0.24, cupZ);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.145, 0.21, 18, 1, true), shadeMat);
+    shade.position.set(cupX, 0.4, cupZ);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), bulbMat);
+    bulb.position.set(cupX, 0.38, cupZ);
+    chandelier.add(arm, cup, shade, bulb);
+  }
+  chandelier.add(chanChain, chanCanopy, chanCol, chanBowl, chanFinial);
+  scene.add(chandelier);
+
+  // Crescent Moon Fairy-Light Globe Lamp (placed on left project workbench corner)
+  const moonLamp = new THREE.Group();
+  moonLamp.position.set(-3.02, 0.975, -0.78);
+  moonLamp.rotation.y = 0.45;
+  const mlBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.05, 20), graphiteMat);
+  mlBase.position.y = 0.025;
+  const mlStem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.07, 10), brassMat);
+  mlStem.position.y = 0.07;
+  const mlCrescent = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 12, 32, Math.PI * 1.28), brassMat);
+  mlCrescent.position.set(0, 0.32, 0);
+  mlCrescent.rotation.z = Math.PI * 0.42;
+  const mlHang = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.12, 8), brassMat);
+  mlHang.position.set(0.09, 0.44, 0);
+  const mlGlobe = new THREE.Mesh(
+    new THREE.SphereGeometry(0.105, 20, 16),
+    new THREE.MeshPhysicalMaterial({ color: 0xffe8bd, transparent: true, opacity: 0.42, roughness: 0.1, clearcoat: 1.0 })
   );
-  pendantRing.rotation.x = Math.PI / 2;
-  pendantRing.position.y = 5.45;
-  scene.add(pendantRing);
+  mlGlobe.position.set(0.09, 0.31, 0);
+  const mlCore = new THREE.Mesh(
+    new THREE.SphereGeometry(0.058, 14, 12),
+    new THREE.MeshStandardMaterial({ color: 0xfff0c4, emissive: 0xffba5c, emissiveIntensity: 2.3, toneMapped: false })
+  );
+  mlCore.position.set(0.09, 0.31, 0);
+  moonLamp.add(mlBase, mlStem, mlCrescent, mlHang, mlGlobe, mlCore);
+  addContactShadow(moonLamp, 0, 0.004, 0, 0.34, 0.34, 0.52);
+  scene.add(moonLamp);
+  const moonLampLight = new THREE.PointLight(0xffcb7a, 2.2, 3.2, 2);
+  moonLampLight.position.set(-2.95, 1.32, -0.72);
+  scene.add(moonLampLight);
 
   // =================================================================
   // 2. Hero Arched Night-Sky Window (0° Front Bay)
