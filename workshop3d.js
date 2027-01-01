@@ -694,9 +694,9 @@ function initWorkshop() {
   rearWallHeader.position.set(0, 2.75 + (WALL_HEIGHT - 2.75) / 2, ROOM_RADIUS - 0.08);
   scene.add(rearWallHeader);
 
-  // Continuous flush dark-stone baseboard ring + subtle gold/brass architectural wall trims
+  // Continuous flush dark-stone baseboard ring (with open doorway arc matching cylWall)
   const baseboardRing = new THREE.Mesh(
-    new THREE.CylinderGeometry(ROOM_RADIUS - 0.04, ROOM_RADIUS - 0.04, 0.18, 64, 1, true),
+    new THREE.CylinderGeometry(ROOM_RADIUS - 0.04, ROOM_RADIUS - 0.04, 0.18, 64, 1, true, doorGap, Math.PI * 2 - doorGap * 2),
     new THREE.MeshStandardMaterial({ color: COLORS.baseboard, roughness: 0.9, side: THREE.BackSide })
   );
   baseboardRing.position.y = 0.09;
@@ -2255,8 +2255,8 @@ function initWorkshop() {
       // Scene 1: wait inside the stone vestibule facing the closed oak door
       controls.enabled = false;
       controls.maxDistance = 99;
-      camera.position.set(0, 1.55, ROOM_RADIUS + 1.85);
-      controls.target.set(0, 1.45, 0);
+      camera.position.set(0, 1.55, ROOM_RADIUS + 1.55);
+      controls.target.copy(DEFAULT_TARGET);
       camera.lookAt(controls.target);
     } else {
       controls.update();
@@ -2329,8 +2329,8 @@ function initWorkshop() {
     controls.maxDistance = 99;
     walkIn = {
       startTime: performance.now(),
-      fromPos: new THREE.Vector3(0, 1.55, ROOM_RADIUS + 1.85),
-      fromTarget: new THREE.Vector3(0, 1.45, 0)
+      fromPos: new THREE.Vector3(0, 1.55, ROOM_RADIUS + 1.55),
+      fromTarget: DEFAULT_TARGET.clone()
     };
     unlockControlsSoon(3850);
   }
