@@ -494,6 +494,7 @@ function openOverlay(panelKey) {
   });
 
   scrim.hidden = false;
+  scrim.style.pointerEvents = "auto";
   scrim.setAttribute("aria-hidden", "false");
   void scrim.offsetWidth;
   scrim.classList.add("is-open");
@@ -513,6 +514,7 @@ function closeOverlay() {
   activePanelKey = null;
   document.querySelectorAll(".glass-modal").forEach((m) => m.classList.remove("is-open"));
   scrim.classList.remove("is-open");
+  scrim.style.pointerEvents = "none";
   scrim.setAttribute("aria-hidden", "true");
 
   clearTimeout(closeTimer);
