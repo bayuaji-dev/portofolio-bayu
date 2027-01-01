@@ -984,13 +984,13 @@ function initWorkshop() {
 
   // Compact enclosed dark-stone entry vestibule behind the rear door (for Scene 1 POV walk-in)
   const vestMat = new THREE.MeshStandardMaterial({ color: 0x22211f, roughness: 0.92, side: THREE.BackSide });
-  const vestBox = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.3, 2.8), vestMat);
-  vestBox.position.set(0, 1.65, -1.38);
-  const vestFloor = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.8), floorMat);
+  const vestBox = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.6, 3.6), vestMat);
+  vestBox.position.set(0, 1.8, -1.78);
+  const vestFloor = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.6), floorMat);
   vestFloor.rotation.x = -Math.PI / 2;
-  vestFloor.position.set(0, 0.005, -1.38);
-  const vestLight = new THREE.PointLight(0xe3a86b, 2.8, 4.5, 2);
-  vestLight.position.set(0, 2.45, -1.25);
+  vestFloor.position.set(0, 0.005, -1.78);
+  const vestLight = new THREE.PointLight(0xffcf96, 5.5, 6.5, 1.6);
+  vestLight.position.set(0, 1.75, -1.35);
 
   rearDoorGroup.add(doorFrame, doorArch, leftDoorPivot, rightDoorPivot, threshold, vestBox, vestFloor, vestLight);
 
@@ -2255,8 +2255,8 @@ function initWorkshop() {
       // Scene 1: wait inside the stone vestibule facing the closed oak door
       controls.enabled = false;
       controls.maxDistance = 99;
-      camera.position.set(0, 1.55, ROOM_RADIUS + 1.55);
-      controls.target.copy(DEFAULT_TARGET);
+      camera.position.set(0, 1.62, ROOM_RADIUS + 2.25);
+      controls.target.set(0, 1.4, 0);
       camera.lookAt(controls.target);
     } else {
       controls.update();
@@ -2329,8 +2329,8 @@ function initWorkshop() {
     controls.maxDistance = 99;
     walkIn = {
       startTime: performance.now(),
-      fromPos: new THREE.Vector3(0, 1.55, ROOM_RADIUS + 1.55),
-      fromTarget: DEFAULT_TARGET.clone()
+      fromPos: new THREE.Vector3(0, 1.62, ROOM_RADIUS + 2.25),
+      fromTarget: new THREE.Vector3(0, 1.4, 0)
     };
     unlockControlsSoon(3850);
   }
