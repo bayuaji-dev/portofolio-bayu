@@ -714,9 +714,9 @@ function initWorkshop() {
   topLed.position.set(0, 0.745, 0.065);
   board.add(topLed);
 
-  // ONE Single Creative Editorial Dossier Sheet (centered, -1° tilt)
-  const SHEET_W = 1.92;
-  const SHEET_H = 1.08;
+  // ONE Single Creative Editorial Dossier Sheet (smaller, pinned at top-left of board)
+  const SHEET_W = 1.42;
+  const SHEET_H = 0.8;
   const portraitImg = new Image();
   portraitImg.crossOrigin = "anonymous";
   let portraitLoaded = false;
@@ -919,7 +919,7 @@ function initWorkshop() {
   }
 
   const sheetGroup = new THREE.Group();
-  sheetGroup.position.set(0, 0, 0.058);
+  sheetGroup.position.set(-0.46, 0.22, 0.058);
   sheetGroup.rotation.z = -0.0175; // subtle -1° hand-pinned tilt
 
   const sheetFaceMat = new THREE.MeshStandardMaterial({
@@ -1040,10 +1040,19 @@ function initWorkshop() {
     updatePointer(e);
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(allMeshes, false);
+
+    if (boardMode) {
+      const hitSheet = hits.length > 0 && hits[0].object.userData.isDossierSheet;
+      hoveredStation = hitSheet ? hits[0].object.userData.station : null;
+      canvas.style.cursor = hitSheet ? "pointer" : "default";
+      renderTooltip(hoveredStation, e.clientX, e.clientY);
+      return;
+    }
+
     const next = hits.length > 0 ? hits[0].object.userData.station : null;
     if (next !== hoveredStation) {
       hoveredStation = next;
-      canvas.style.cursor = hoveredStation ? "pointer" : boardMode ? "default" : "grab";
+      canvas.style.cursor = hoveredStation ? "pointer" : "grab";
     }
     renderTooltip(hoveredStation, e.clientX, e.clientY);
   });
