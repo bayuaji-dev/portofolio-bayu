@@ -1803,7 +1803,7 @@ function initWorkshop() {
     focusPos: new THREE.Vector3(-2.1, 1.55, 1.1),
     focusTarget: new THREE.Vector3(-2.62, 1.05, -0.43),
     lightPos: new THREE.Vector3(-2.62, 1.55, -0.2),
-    beaconLabel: { en: "Line Follower", id: "Line Follower" },
+    beaconLabel: { en: "Project Line Follower", id: "Project Line Follower" },
     beaconSmall: true
   });
 
@@ -1863,7 +1863,7 @@ function initWorkshop() {
     focusPos: new THREE.Vector3(-2.65, 1.55, 1.05),
     focusTarget: new THREE.Vector3(-3.48, 1.12, -0.22),
     lightPos: new THREE.Vector3(-3.48, 1.65, 0.05),
-    beaconLabel: { en: "IoT Pond", id: "IoT Pond" },
+    beaconLabel: { en: "Project IoT Pond", id: "Project IoT Pond" },
     beaconSmall: true
   });
 
@@ -1891,7 +1891,7 @@ function initWorkshop() {
     focusPos: new THREE.Vector3(-1.05, 1.48, 0.85),
     focusTarget: new THREE.Vector3(-1.32, 1.12, -0.02),
     lightPos: new THREE.Vector3(-1.32, 1.45, 0.25),
-    beaconLabel: { en: "HelpBand", id: "HelpBand" },
+    beaconLabel: { en: "Project HelpBand", id: "Project HelpBand" },
     beaconSmall: true
   });
 
@@ -1936,7 +1936,7 @@ function initWorkshop() {
     focusPos: new THREE.Vector3(0.95, 1.88, 1.25),
     focusTarget: new THREE.Vector3(0.85, 1.24, -0.08),
     lightPos: new THREE.Vector3(0.85, 1.55, 0.15),
-    beaconLabel: { en: "Jejak Baca", id: "Jejak Baca" },
+    beaconLabel: { en: "Project Jejak Baca", id: "Project Jejak Baca" },
     beaconSmall: true
   });
 
