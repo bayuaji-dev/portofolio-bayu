@@ -1895,3 +1895,12 @@ body[data-intro-phase="done"] #guideBeacons {
   text-transform: uppercase;
   color: #C88A4B;
 }
+
+/* Strictly hide Scene 2 overlays during the calm door walk-in ("entering") */
+body[data-intro-phase="entering"] #guideLayer,
+body[data-intro-phase="entering"] #guideBeacons,
+body[data-intro-phase="entering"] .hr-quick-bar {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

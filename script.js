@@ -765,6 +765,7 @@ function initOpening() {
     if (titleWrap) titleWrap.style.transform = "";
 
     setProgress(100);
+    document.body.dataset.introPhase = "entering";
     screen.classList.add("is-closing");
 
     if (window.Workshop3D && typeof window.Workshop3D.setIntroMode === "function") {
@@ -774,7 +775,14 @@ function initOpening() {
       window.Workshop3D.playIntroDolly();
     }
 
-    setTimeout(revealHome, 540);
+    let revealed = false;
+    const finishReveal = () => {
+      if (revealed) return;
+      revealed = true;
+      revealHome();
+    };
+    window.addEventListener("workshop3d-walkin-settled", finishReveal, { once: true });
+    setTimeout(finishReveal, 5100); // safe fallback: settleEnd (4700ms) + 400ms
     setTimeout(() => screen.remove(), 950);
   };
 

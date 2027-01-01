@@ -23,6 +23,17 @@ const SHELF_INNER_R = SHELF_OUTER_R - SHELF_DEPTH;
 const MAX_CAM_DIST = SHELF_INNER_R - 0.35; // 5.33m — wide zoom strictly inside curved shelves
 const MAX_ZOOM_OUT_FOV = 64;
 
+const ENTER_TIMELINE = {
+  doorOpenStart: 0,
+  doorOpenEnd: 1500,
+  dollyStart: 1200,
+  dollyEnd: 4300,
+  doorCloseStart: 3600,
+  doorCloseEnd: 5200,
+  settleEnd: 4700
+};
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
 const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.05, 0.1);
 const DEFAULT_CAM_POS = new THREE.Vector3(0.45, 2.25, 4.65);
 const INTRO_CAM_POS = new THREE.Vector3(1.25, 2.85, 4.75);
@@ -2212,37 +2223,41 @@ function initWorkshop() {
 
     if (walkIn) {
       const elapsed = now - walkIn.startTime;
-      // 0.0s–1.35s: swing doors open calmly; 2.55s–3.7s: close doors gently behind camera
-      if (elapsed < 1350) {
-        const k = 1 - Math.pow(1 - elapsed / 1350, 3);
-        leftDoorPivot.rotation.y = -k * 1.48;
-        rightDoorPivot.rotation.y = k * 1.48;
-      } else if (elapsed > 2550 && elapsed < 3700) {
-        const k = 1 - Math.pow(1 - (elapsed - 2550) / 1150, 3);
-        leftDoorPivot.rotation.y = -(1 - k) * 1.48;
-        rightDoorPivot.rotation.y = (1 - k) * 1.48;
-      } else if (elapsed >= 3700) {
+      // 0.00s–1.50s: calm door open (~90°); 3.60s–5.20s: soft door close behind camera
+      if (elapsed <= ENTER_TIMELINE.doorOpenEnd) {
+        const k = easeInOutCubic(Math.min(Math.max((elapsed - ENTER_TIMELINE.doorOpenStart) / (ENTER_TIMELINE.doorOpenEnd - ENTER_TIMELINE.doorOpenStart), 0), 1));
+        leftDoorPivot.rotation.y = -k * 1.56;
+        rightDoorPivot.rotation.y = k * 1.56;
+      } else if (elapsed >= ENTER_TIMELINE.doorCloseStart && elapsed < ENTER_TIMELINE.doorCloseEnd) {
+        const k = easeInOutCubic((elapsed - ENTER_TIMELINE.doorCloseStart) / (ENTER_TIMELINE.doorCloseEnd - ENTER_TIMELINE.doorCloseStart));
+        leftDoorPivot.rotation.y = -(1 - k) * 1.56;
+        rightDoorPivot.rotation.y = (1 - k) * 1.56;
+      } else if (elapsed >= ENTER_TIMELINE.doorCloseEnd) {
         leftDoorPivot.rotation.y = 0;
         rightDoorPivot.rotation.y = 0;
       }
 
-      // 0.5s–3.4s: unhurried dolly forward through doorway into resting 3/4 view
-      const dT = Math.max(0, Math.min((elapsed - 500) / 2900, 1));
-      const ease = 1 - Math.pow(1 - dT, 3);
+      // 1.20s–4.30s: unhurried walk-in dolly through open arch into resting 3/4 view
+      const dT = Math.max(0, Math.min((elapsed - ENTER_TIMELINE.dollyStart) / (ENTER_TIMELINE.dollyEnd - ENTER_TIMELINE.dollyStart), 1));
+      const ease = easeInOutCubic(dT);
       camera.position.lerpVectors(walkIn.fromPos, DEFAULT_CAM_POS, ease);
       if (dT > 0 && dT < 1) {
-        camera.position.y += Math.sin(dT * Math.PI * 3) * 0.022;
+        camera.position.y += Math.sin(dT * Math.PI * 2.5) * 0.016;
       }
       controls.target.lerpVectors(walkIn.fromTarget, DEFAULT_TARGET, ease);
       camera.lookAt(controls.target);
 
-      if (elapsed >= 3700) {
-        walkIn = null;
-        leftDoorPivot.rotation.y = 0;
-        rightDoorPivot.rotation.y = 0;
+      if (elapsed >= ENTER_TIMELINE.settleEnd && !walkIn.settled) {
+        walkIn.settled = true;
         controls.enabled = true;
         controls.maxDistance = MAX_CAM_DIST;
         controls.update();
+        window.dispatchEvent(new CustomEvent("workshop3d-walkin-settled"));
+      }
+      if (elapsed >= ENTER_TIMELINE.doorCloseEnd) {
+        walkIn = null;
+        leftDoorPivot.rotation.y = 0;
+        rightDoorPivot.rotation.y = 0;
       }
     } else if (flyingTo) {
       const t = Math.min((now - flyingTo.startTime) / flyingTo.duration, 1);
@@ -2321,6 +2336,17 @@ function initWorkshop() {
     controls.update();
   }
   let walkIn = null;
+  function skipWalkIn() {
+    walkIn = null;
+    leftDoorPivot.rotation.y = 0;
+    rightDoorPivot.rotation.y = 0;
+    camera.position.copy(DEFAULT_CAM_POS);
+    controls.target.copy(DEFAULT_TARGET);
+    controls.enabled = true;
+    controls.maxDistance = MAX_CAM_DIST;
+    controls.update();
+    window.dispatchEvent(new CustomEvent("workshop3d-walkin-settled"));
+  }
   function playIntroDolly() {
     introMode = false;
     overlayOpen = false;
@@ -2329,10 +2355,11 @@ function initWorkshop() {
     controls.maxDistance = 99;
     walkIn = {
       startTime: performance.now(),
+      settled: false,
       fromPos: new THREE.Vector3(0, 1.62, ROOM_RADIUS + 2.25),
       fromTarget: new THREE.Vector3(0, 1.4, 0)
     };
-    unlockControlsSoon(3850);
+    unlockControlsSoon(ENTER_TIMELINE.settleEnd + 400);
   }
   function focusBoard(active) {
     const next = Boolean(active);
@@ -2458,7 +2485,7 @@ function initWorkshop() {
   }
 
   window.Workshop3D = {
-    pause, resume, resetCamera, playIntroDolly, setIntroMode, focusBoard, setOverlayOpen, setGuideVisible, setLanguage
+    pause, resume, resetCamera, playIntroDolly, skipWalkIn, setIntroMode, focusBoard, setOverlayOpen, setGuideVisible, setLanguage
   };
   resume();
 }
