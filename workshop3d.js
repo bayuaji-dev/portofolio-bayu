@@ -926,25 +926,46 @@ function initWorkshop() {
   doorArch.rotation.y = Math.PI / 2;
   doorArch.position.y = 2.85;
   // Hinged double oak door leaves (outer edge pivots so they swing cleanly without clipping)
+  const panelTrimMat = brassMat;
   const leftDoorPivot = new THREE.Group();
   leftDoorPivot.position.set(-0.82, 0, 0.07);
   const doorLeafL = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.68, 0.08), oakMat);
   doorLeafL.position.set(0.4, 1.34, 0);
+  const trimLIn = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.24, 0.012), panelTrimMat);
+  trimLIn.position.set(0.4, 1.34, 0.044);
+  const trimLOut = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.24, 0.012), panelTrimMat);
+  trimLOut.position.set(0.4, 1.34, -0.044);
   const handleL = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 8), brassMat);
-  handleL.position.set(0.72, 1.22, 0.06);
+  handleL.position.set(0.72, 1.22, 0.068);
   const handleLOut = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 8), brassMat);
-  handleLOut.position.set(0.72, 1.22, -0.06);
-  leftDoorPivot.add(doorLeafL, handleL, handleLOut);
+  handleLOut.position.set(0.72, 1.22, -0.068);
+  leftDoorPivot.add(doorLeafL, trimLIn, trimLOut, handleL, handleLOut);
 
   const rightDoorPivot = new THREE.Group();
   rightDoorPivot.position.set(0.82, 0, 0.07);
   const doorLeafR = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.68, 0.08), oakMat);
   doorLeafR.position.set(-0.4, 1.34, 0);
+  const trimRIn = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.24, 0.012), panelTrimMat);
+  trimRIn.position.set(-0.4, 1.34, 0.044);
+  const trimROut = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.24, 0.012), panelTrimMat);
+  trimROut.position.set(-0.4, 1.34, -0.044);
   const handleR = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 8), brassMat);
-  handleR.position.set(-0.72, 1.22, 0.06);
+  handleR.position.set(-0.72, 1.22, 0.068);
   const handleROut = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 8), brassMat);
-  handleROut.position.set(-0.72, 1.22, -0.06);
-  rightDoorPivot.add(doorLeafR, handleR, handleROut);
+  handleROut.position.set(-0.72, 1.22, -0.068);
+  rightDoorPivot.add(doorLeafR, trimRIn, trimROut, handleR, handleROut);
+
+  // Exterior wall sconces & brass threshold matching the interior door view
+  [-1.32, 1.32].forEach((sx) => {
+    const bracketOut = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.12), ironMat);
+    bracketOut.position.set(sx, 2.25, -0.08);
+    const lanternOut = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.07, 0.22, 8),
+      new THREE.MeshStandardMaterial({ color: 0xffd79e, emissive: 0xe39b53, emissiveIntensity: 1.9, roughness: 0.25, toneMapped: false })
+    );
+    lanternOut.position.set(sx, 2.34, -0.16);
+    rearDoorGroup.add(bracketOut, lanternOut);
+  });
 
   const threshold = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.04, 0.28), brassMat);
   threshold.position.set(0, 0.02, 0.08);
