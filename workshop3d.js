@@ -1374,18 +1374,49 @@ function initWorkshop() {
   board.position.set(2.85, 2.18, -0.78);
   board.rotation.y = -0.46;
 
-  const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(2.56, 1.48, 0.06), walnutMat);
+  // Shared pinboard geometry constants so front, rear, and brackets stay strictly flush
+  const BOARD_W = 2.56;
+  const BOARD_H = 1.48;
+  const FRAME_T = 0.07;
+  const FRAME_D = 0.064;
+  const CAP_LEN = 0.16;
+  const CAP_THICK = 0.024;
+  const CAP_D = FRAME_D + 0.006;
+
+  // Solid walnut outer frame body + finished rear walnut backing panel
+  const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W, BOARD_H, FRAME_D), walnutMat);
+  boardFrame.position.z = 0;
+  const rearPanel = new THREE.Mesh(
+    new THREE.BoxGeometry(BOARD_W - FRAME_T * 2 + 0.02, BOARD_H - FRAME_T * 2 + 0.02, 0.014),
+    walnutMat
+  );
+  rearPanel.position.z = -FRAME_D / 2 - 0.004;
+  const rearCrossBrace = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W - FRAME_T * 2 - 0.08, 0.024, 0.008), brassMat);
+  rearCrossBrace.position.set(0, 0.02, -FRAME_D / 2 - 0.014);
+
   const corkBack = new THREE.Mesh(
-    new THREE.BoxGeometry(2.42, 1.34, 0.024),
+    new THREE.BoxGeometry(BOARD_W - FRAME_T * 2, BOARD_H - FRAME_T * 2, 0.024),
     new THREE.MeshStandardMaterial({ map: makeCorkLinenTexture(maxAniso), roughness: 0.96, metalness: 0.0 })
   );
-  corkBack.position.z = 0.04;
-  [[-1.24, 0.7], [1.24, 0.7], [-1.24, -0.7], [1.24, -0.7]].forEach(([cx, cy]) => {
-    const corner = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.068), brassMat);
-    corner.position.set(cx, cy, 0.004);
-    board.add(corner);
+  corkBack.position.z = FRAME_D / 2 + 0.008;
+
+  // 4 tight L-shaped brass corner wraps hugging outer frame edges (zero rear poke-through)
+  [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => {
+    const hBar = new THREE.Mesh(new THREE.BoxGeometry(CAP_LEN, CAP_THICK, CAP_D), brassMat);
+    hBar.position.set(
+      sx * (BOARD_W / 2 - CAP_LEN / 2 + 0.003),
+      sy * (BOARD_H / 2 - CAP_THICK / 2 + 0.003),
+      0
+    );
+    const vBar = new THREE.Mesh(new THREE.BoxGeometry(CAP_THICK, CAP_LEN, CAP_D), brassMat);
+    vBar.position.set(
+      sx * (BOARD_W / 2 - CAP_THICK / 2 + 0.003),
+      sy * (BOARD_H / 2 - CAP_LEN / 2 + 0.003),
+      0
+    );
+    board.add(hBar, vBar);
   });
-  board.add(boardFrame, corkBack);
+  board.add(boardFrame, rearPanel, rearCrossBrace, corkBack);
 
   const sheetEdgeMat = new THREE.MeshStandardMaterial({ color: 0xd0c9ba, roughness: 0.95 });
   const sheetFaceMat = new THREE.MeshStandardMaterial({ map: drawEditorialDossierCanvas(activeLang), roughness: 0.96 });
