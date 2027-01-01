@@ -486,22 +486,31 @@ body.intro-landed .floating-chrome {
   border-color: var(--accent);
 }
 
-/* Phase 2: Live 3D-Projected Interactive Guide Layer */
+/* Scene 2: Explicit Interactive Onboarding Layer */
 .guide-layer {
   position: fixed;
   inset: 0;
   z-index: 45;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.45s var(--ease);
+  visibility: hidden;
+  transition: opacity 0.45s var(--ease), visibility 0.45s ease;
 }
 
 .guide-layer[hidden] {
   display: none;
 }
 
-.guide-layer.is-visible {
+body[data-intro-phase="scene2"] .guide-layer {
   opacity: 1;
+  visibility: visible;
+}
+
+.guide-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 76% 68% at 50% 45%, transparent 34%, rgba(8, 8, 7, 0.46) 100%);
 }
 
 .guide-beacons {
@@ -523,8 +532,8 @@ body.intro-landed .floating-chrome {
 
 .beacon-ring {
   position: relative;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 12px rgba(200, 138, 75, 0.85);
@@ -535,14 +544,13 @@ body.intro-landed .floating-chrome {
   position: absolute;
   inset: -6px;
   border-radius: 50%;
-  border: 1px solid rgba(200, 138, 75, 0.75);
+  border: 1px solid rgba(200, 138, 75, 0.78);
   animation: beaconPulse 2.1s ease-out infinite;
 }
 
 .guide-beacon.is-small .beacon-ring {
   width: 8px;
   height: 8px;
-  opacity: 0.85;
 }
 
 .guide-beacon.is-small .beacon-ring::after {
@@ -552,17 +560,17 @@ body.intro-landed .floating-chrome {
 @keyframes beaconPulse {
   0% {
     transform: scale(0.7);
-    opacity: 0.9;
+    opacity: 0.92;
   }
   100% {
-    transform: scale(1.75);
+    transform: scale(1.8);
     opacity: 0;
   }
 }
 
 .beacon-tag {
   padding: 3px 8px;
-  background: rgba(15, 15, 14, 0.84);
+  background: rgba(15, 15, 14, 0.86);
   border: 1px solid rgba(236, 232, 225, 0.16);
   border-left: 1.5px solid var(--accent);
   font-family: var(--font-mono);
@@ -573,52 +581,76 @@ body.intro-landed .floating-chrome {
   white-space: nowrap;
 }
 
-.guide-pill {
+.guide-card {
   position: fixed;
   left: 50%;
   bottom: 24px;
-  transform: translateX(-50%);
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 14px 9px 16px;
-  border-radius: 999px;
-  background: rgba(15, 15, 14, 0.72);
+  width: min(520px, calc(100vw - 32px));
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: rgba(15, 15, 14, 0.78);
   border: 1px solid rgba(236, 232, 225, 0.16);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.03em;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  max-width: calc(100vw - 28px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  transform: translate(-50%, 16px);
+  transition: transform 0.45s var(--ease);
 }
 
-.guide-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
+body[data-intro-phase="scene2"] .guide-card {
+  transform: translate(-50%, 0);
 }
 
-.guide-dismiss {
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(200, 138, 75, 0.5);
-  color: var(--accent);
+.guide-kicker {
   font-family: var(--font-mono);
   font-size: 0.64rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  letter-spacing: 0.14em;
+  color: var(--accent);
 }
 
-.guide-dismiss:hover {
-  background: rgba(200, 138, 75, 0.15);
+.guide-main {
+  font-size: 0.88rem;
+  line-height: 1.5;
   color: var(--text);
+}
+
+.guide-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.guide-chips span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 232, 225, 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-secondary);
+}
+
+.guide-start-btn {
+  margin-top: 2px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease;
+}
+
+.guide-start-btn:hover {
+  background: var(--accent);
 }
 
 @media (max-width: 720px) {
@@ -626,12 +658,9 @@ body.intro-landed .floating-chrome {
     display: none;
   }
 
-  .guide-pill {
-    bottom: 72px;
-    font-size: 0.62rem;
-    gap: 8px;
-    white-space: normal;
-    text-align: center;
+  .guide-card {
+    bottom: max(16px, env(safe-area-inset-bottom));
+    padding: 14px 16px;
   }
 }
 

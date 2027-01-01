@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20270102i" />
+  <link rel="stylesheet" href="styles.css?v=20270102k" />
   <script type="importmap">
     {
       "imports": {
@@ -87,13 +87,19 @@
     <canvas id="workshopCanvas" aria-label="Interactive 3D mechatronics workshop"></canvas>
     <div class="workshop-tooltip" id="workshopTooltip" hidden></div>
 
-    <!-- Phase 2: Live 3D-Projected Guide Layer -->
+    <!-- Scene 2: Explicit Interactive Onboarding Layer -->
     <div class="guide-layer" id="guideLayer" hidden aria-hidden="true">
+      <div class="guide-vignette" aria-hidden="true"></div>
       <div class="guide-beacons" id="guideBeacons"></div>
-      <div class="guide-pill" id="guidePill" role="status">
-        <span class="guide-dot" aria-hidden="true"></span>
-        <span class="guide-text" data-i18n="guide.hint">Drag to orbit · Click any glowing object to explore details</span>
-        <button type="button" class="guide-dismiss" id="guideDismiss" data-i18n="guide.gotIt">Got it</button>
+      <div class="guide-card" id="guideCard" role="dialog" aria-label="Interactive Guide">
+        <p class="guide-kicker" data-i18n="guide.kicker">02 / 02 · GUIDE</p>
+        <p class="guide-main" data-i18n="guide.main">Click any object or miniature in the room to explore bio, project, and contact details.</p>
+        <div class="guide-chips">
+          <span data-i18n="guide.chipDrag">Drag: Orbit</span>
+          <span data-i18n="guide.chipScroll">Scroll: Zoom</span>
+          <span data-i18n="guide.chipClick">Click Object: Open Info</span>
+        </div>
+        <button type="button" class="guide-start-btn" id="guideDismiss" data-i18n="guide.start">Start Exploring</button>
       </div>
     </div>
 
@@ -379,7 +385,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20270102j"></script>
-  <script type="module" src="workshop3d.js?v=20270102j"></script>
+  <script src="script.js?v=20270102k"></script>
+  <script type="module" src="workshop3d.js?v=20270102k"></script>
 </body>
 </html>

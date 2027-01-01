@@ -60,8 +60,12 @@ const I18N = {
     "bg.bemDur": "1 yr",
     "bg.himaDur": "2 yrs",
     "bg.certsTitle": "Certifications",
-    "guide.hint": "Drag to orbit · Click any glowing object to explore details",
-    "guide.gotIt": "Got it",
+    "guide.kicker": "02 / 02 · GUIDE",
+    "guide.main": "Click any object or miniature in the room to explore bio, project, and contact details.",
+    "guide.chipDrag": "Drag: Orbit",
+    "guide.chipScroll": "Scroll: Zoom",
+    "guide.chipClick": "Click Object: Open Info",
+    "guide.start": "Start Exploring",
     "bg.education": "Education",
     "bg.upiDate": "2024 – Present",
     "bg.upiDegree": "B.Eng., Mechatronics & AI — Purwakarta Campus",
@@ -130,8 +134,12 @@ const I18N = {
     "bg.bemDur": "1 thn",
     "bg.himaDur": "2 thn",
     "bg.certsTitle": "Sertifikasi",
-    "guide.hint": "Geser untuk muter · Klik benda bertitik untuk info lengkap",
-    "guide.gotIt": "Mengerti",
+    "guide.kicker": "02 / 02 · PANDUAN",
+    "guide.main": "Klik benda atau miniatur di ruangan ini untuk melihat informasi biodata, proyek, dan kontak.",
+    "guide.chipDrag": "Geser: Putar Kamera",
+    "guide.chipScroll": "Scroll: Zoom",
+    "guide.chipClick": "Klik Benda: Buka Info",
+    "guide.start": "Mulai Jelajah",
     "bg.education": "Pendidikan",
     "bg.upiDate": "2024 – Sekarang",
     "bg.upiDegree": "S1 Mekatronika & AI — Kampus Purwakarta",
@@ -633,9 +641,11 @@ function initOpening() {
     document.body.classList.add("intro-landed");
     if (overlay) overlay.classList.add("is-revealed");
     if (currentView === "home" && typeof window.showInteractiveGuide === "function") {
-      setTimeout(window.showInteractiveGuide, 650);
+      window.showInteractiveGuide();
     }
   };
+
+  document.body.dataset.introPhase = "scene1";
 
   if (!screen || prefersReduced) {
     if (screen) screen.remove();
@@ -797,8 +807,8 @@ window.openBackgroundDossier = function (sectionId) {
 window.showInteractiveGuide = function () {
   const layer = document.getElementById("guideLayer");
   if (!layer) return;
+  document.body.dataset.introPhase = "scene2";
   layer.hidden = false;
-  requestAnimationFrame(() => layer.classList.add("is-visible"));
   if (window.Workshop3D && typeof window.Workshop3D.setGuideVisible === "function") {
     window.Workshop3D.setGuideVisible(true);
   }
@@ -806,13 +816,17 @@ window.showInteractiveGuide = function () {
 
 window.hideInteractiveGuide = function () {
   const layer = document.getElementById("guideLayer");
-  if (!layer || layer.hidden) return;
-  layer.classList.remove("is-visible");
-  setTimeout(() => {
-    layer.hidden = true;
-  }, 420);
+  if (document.body.dataset.introPhase === "done") return;
+  document.body.dataset.introPhase = "done";
   if (window.Workshop3D && typeof window.Workshop3D.setGuideVisible === "function") {
     window.Workshop3D.setGuideVisible(false);
+  }
+  if (layer) {
+    setTimeout(() => {
+      if (document.body.dataset.introPhase === "done") {
+        layer.hidden = true;
+      }
+    }, 450);
   }
 };
 

@@ -1549,15 +1549,26 @@ function initWorkshop() {
     renderTooltip(hoveredStation, e.clientX, e.clientY);
   });
 
+  let isDragging = false;
   canvas.addEventListener("pointerdown", (e) => {
     downPos = { x: e.clientX, y: e.clientY };
-    if (guideVisible && typeof window.hideInteractiveGuide === "function") {
-      window.hideInteractiveGuide();
-    }
+    isDragging = true;
     if (flyingTo && !overlayOpen && !boardMode) {
       flyingTo = null;
     }
     if (!hoveredStation && !overlayOpen && !boardMode) canvas.style.cursor = "grabbing";
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (isDragging && guideVisible && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 12) {
+      if (typeof window.hideInteractiveGuide === "function") {
+        window.hideInteractiveGuide();
+      }
+    }
+  });
+
+  canvas.addEventListener("pointerup", () => {
+    isDragging = false;
   });
 
   canvas.addEventListener("wheel", () => {
@@ -1591,6 +1602,9 @@ function initWorkshop() {
     const st = hits[0].object.userData.station;
     if (!st) return;
 
+    if (guideVisible && typeof window.hideInteractiveGuide === "function") {
+      window.hideInteractiveGuide();
+    }
     renderTooltip(null, 0, 0);
     window.location.hash = st.route;
   });
@@ -1621,13 +1635,13 @@ function initWorkshop() {
   const guideBeaconsEl = document.getElementById("guideBeacons");
   let guideVisible = false;
   const beaconSpecs = [
-    { pos: new THREE.Vector3(-0.22, 1.56, -0.74), label: { en: "Projects", id: "Proyek" }, small: false },
-    { pos: new THREE.Vector3(0.25, 2.75, -1.42), label: { en: "Background", id: "Profil" }, small: false },
+    { pos: new THREE.Vector3(-0.22, 1.56, -0.74), label: { en: "All Projects", id: "Semua Proyek" }, small: false },
+    { pos: new THREE.Vector3(0.25, 2.75, -1.42), label: { en: "Bio & Archive", id: "Biodata & Arsip" }, small: false },
     { pos: new THREE.Vector3(0.62, 1.06, 0.06), label: { en: "Contact", id: "Kontak" }, small: false },
-    { pos: new THREE.Vector3(2.32, 0.22, -0.12), label: null, small: true },
-    { pos: new THREE.Vector3(-2.05, 2.34, -1.25), label: null, small: true },
-    { pos: new THREE.Vector3(-1.24, 1.24, -0.32), label: null, small: true },
-    { pos: new THREE.Vector3(1.12, 1.24, -0.32), label: null, small: true }
+    { pos: new THREE.Vector3(2.32, 0.22, -0.12), label: { en: "Line Follower", id: "Line Follower" }, small: true },
+    { pos: new THREE.Vector3(-2.05, 2.34, -1.25), label: { en: "IoT Pond", id: "IoT Pond" }, small: true },
+    { pos: new THREE.Vector3(-1.24, 1.24, -0.32), label: { en: "HelpBand", id: "HelpBand" }, small: true },
+    { pos: new THREE.Vector3(1.12, 1.24, -0.32), label: { en: "Jejak Baca", id: "Jejak Baca" }, small: true }
   ];
   const beaconNodes = beaconSpecs.map((spec) => {
     const el = document.createElement("div");
@@ -1646,6 +1660,8 @@ function initWorkshop() {
     const h = stage.clientHeight || window.innerHeight;
     beaconNodes.forEach((b) => {
       tmpProj.copy(b.pos).project(camera);
+      const out = tmpProj.z > 1 || tmpProj.z < -1 || Math.abs(tmpProj.x) > 1.02 || Math.abs(tmpProj.y) > 1.02;
+      b.el.style.display = out ? "none" : "flex";
       const x = (tmpProj.x * 0.5 + 0.5) * w;
       const y = (-tmpProj.y * 0.5 + 0.5) * h;
       b.el.style.left = `${x.toFixed(1)}px`;
