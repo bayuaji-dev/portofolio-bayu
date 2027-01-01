@@ -925,17 +925,41 @@ function initWorkshop() {
   doorArch.rotation.z = Math.PI / 2;
   doorArch.rotation.y = Math.PI / 2;
   doorArch.position.y = 2.85;
+  // Hinged double oak door leaves (outer edge pivots so they swing cleanly without clipping)
+  const leftDoorPivot = new THREE.Group();
+  leftDoorPivot.position.set(-0.82, 0, 0.07);
   const doorLeafL = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.68, 0.08), oakMat);
-  doorLeafL.position.set(-0.42, 1.34, 0.07);
-  const doorLeafR = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.68, 0.08), oakMat);
-  doorLeafR.position.set(0.42, 1.34, 0.07);
+  doorLeafL.position.set(0.4, 1.34, 0);
   const handleL = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 8), brassMat);
-  handleL.position.set(-0.1, 1.22, 0.13);
+  handleL.position.set(0.72, 1.22, 0.06);
+  const handleLOut = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 8), brassMat);
+  handleLOut.position.set(0.72, 1.22, -0.06);
+  leftDoorPivot.add(doorLeafL, handleL, handleLOut);
+
+  const rightDoorPivot = new THREE.Group();
+  rightDoorPivot.position.set(0.82, 0, 0.07);
+  const doorLeafR = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.68, 0.08), oakMat);
+  doorLeafR.position.set(-0.4, 1.34, 0);
   const handleR = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 8), brassMat);
-  handleR.position.set(0.1, 1.22, 0.13);
+  handleR.position.set(-0.72, 1.22, 0.06);
+  const handleROut = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 8), brassMat);
+  handleROut.position.set(-0.72, 1.22, -0.06);
+  rightDoorPivot.add(doorLeafR, handleR, handleROut);
+
   const threshold = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.04, 0.28), brassMat);
   threshold.position.set(0, 0.02, 0.08);
-  rearDoorGroup.add(doorFrame, doorArch, doorLeafL, doorLeafR, handleL, handleR, threshold);
+
+  // Compact enclosed dark-stone entry vestibule behind the rear door (for Scene 1 POV walk-in)
+  const vestMat = new THREE.MeshStandardMaterial({ color: 0x22211f, roughness: 0.92, side: THREE.BackSide });
+  const vestBox = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.3, 2.8), vestMat);
+  vestBox.position.set(0, 1.65, -1.38);
+  const vestFloor = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.8), floorMat);
+  vestFloor.rotation.x = -Math.PI / 2;
+  vestFloor.position.set(0, 0.005, -1.38);
+  const vestLight = new THREE.PointLight(0xe3a86b, 2.8, 4.5, 2);
+  vestLight.position.set(0, 2.45, -1.25);
+
+  rearDoorGroup.add(doorFrame, doorArch, leftDoorPivot, rightDoorPivot, threshold, vestBox, vestFloor, vestLight);
 
   // Two warm wall sconces flanking the rear door
   [-1.32, 1.32].forEach((sx) => {
@@ -2153,7 +2177,41 @@ function initWorkshop() {
     }
     updateBeacons();
 
-    if (flyingTo) {
+    if (walkIn) {
+      const elapsed = now - walkIn.startTime;
+      // 0.0s–0.9s: swing doors open; 1.65s–2.5s: close doors behind camera
+      if (elapsed < 900) {
+        const k = 1 - Math.pow(1 - elapsed / 900, 3);
+        leftDoorPivot.rotation.y = -k * 1.45;
+        rightDoorPivot.rotation.y = k * 1.45;
+      } else if (elapsed > 1650 && elapsed < 2500) {
+        const k = 1 - Math.pow(1 - (elapsed - 1650) / 850, 3);
+        leftDoorPivot.rotation.y = -(1 - k) * 1.45;
+        rightDoorPivot.rotation.y = (1 - k) * 1.45;
+      } else if (elapsed >= 2500) {
+        leftDoorPivot.rotation.y = 0;
+        rightDoorPivot.rotation.y = 0;
+      }
+
+      // 0.35s–2.3s: dolly forward through doorway into resting 3/4 view with subtle step
+      const dT = Math.max(0, Math.min((elapsed - 350) / 1950, 1));
+      const ease = 1 - Math.pow(1 - dT, 3);
+      camera.position.lerpVectors(walkIn.fromPos, DEFAULT_CAM_POS, ease);
+      if (dT > 0 && dT < 1) {
+        camera.position.y += Math.sin(dT * Math.PI * 3) * 0.022;
+      }
+      controls.target.lerpVectors(walkIn.fromTarget, DEFAULT_TARGET, ease);
+      camera.lookAt(controls.target);
+
+      if (elapsed >= 2500) {
+        walkIn = null;
+        leftDoorPivot.rotation.y = 0;
+        rightDoorPivot.rotation.y = 0;
+        controls.enabled = true;
+        controls.maxDistance = MAX_CAM_DIST;
+        controls.update();
+      }
+    } else if (flyingTo) {
       const t = Math.min((now - flyingTo.startTime) / flyingTo.duration, 1);
       const ease = 1 - Math.pow(1 - t, 3);
       camera.position.lerpVectors(flyingTo.fromPos, flyingTo.toPos, ease);
@@ -2161,15 +2219,12 @@ function initWorkshop() {
       controls.update();
       if (t >= 1) flyingTo = null;
     } else if (introMode) {
-      const driftAngle = Math.sin(now * 0.00024) * 0.22;
-      const baseR = 4.85;
-      camera.position.set(
-        Math.sin(0.1 + driftAngle) * baseR,
-        2.55 + Math.sin(now * 0.00034) * 0.1,
-        Math.cos(0.1 + driftAngle) * baseR
-      );
-      controls.target.copy(DEFAULT_TARGET);
-      controls.update();
+      // Scene 1: wait inside the stone vestibule facing the closed oak door
+      controls.enabled = false;
+      controls.maxDistance = 99;
+      camera.position.set(0, 1.55, ROOM_RADIUS + 1.85);
+      controls.target.set(0, 1.45, 0);
+      camera.lookAt(controls.target);
     } else {
       controls.update();
     }
@@ -2232,23 +2287,19 @@ function initWorkshop() {
     controls.target.copy(DEFAULT_TARGET);
     controls.update();
   }
+  let walkIn = null;
   function playIntroDolly() {
     introMode = false;
     overlayOpen = false;
     boardMode = false;
-    controls.enabled = true;
-    const startPos = camera.position.clone().lerp(INTRO_CAM_POS, 0.5);
-    camera.position.copy(startPos);
-    controls.target.copy(DEFAULT_TARGET);
-    flyingTo = {
+    controls.enabled = false;
+    controls.maxDistance = 99;
+    walkIn = {
       startTime: performance.now(),
-      duration: 1200,
-      fromPos: startPos,
-      fromTarget: DEFAULT_TARGET.clone(),
-      toPos: DEFAULT_CAM_POS.clone(),
-      toTarget: DEFAULT_TARGET.clone()
+      fromPos: new THREE.Vector3(0, 1.55, ROOM_RADIUS + 1.85),
+      fromTarget: new THREE.Vector3(0, 1.45, 0)
     };
-    unlockControlsSoon(1280);
+    unlockControlsSoon(2650);
   }
   function focusBoard(active) {
     const next = Boolean(active);
