@@ -26,106 +26,73 @@
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#appMain" data-i18n="a11y.skip">Skip to content</a>
+  <!-- Signature Architectural Opening Screen (plays on enter, clickable/skippable) -->
+  <div class="opening" id="openingScreen" role="dialog" aria-modal="true" aria-label="Welcome">
+    <div class="opening-inner">
+      <h1 class="opening-title">Bayu Aji Wahyu Utomo</h1>
+      <div class="opening-rule" aria-hidden="true"></div>
+      <button type="button" class="opening-enter" id="openingEnter">
+        <span data-i18n="opening.enter">Enter</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
 
-  <!-- Brief dark architectural transition wipe -->
-  <div class="view-wipe" id="viewWipe" aria-hidden="true"></div>
+  <!-- Minimal Floating Chrome (always transparent over the 3D canvas) -->
+  <header class="floating-chrome">
+    <a href="#/home" class="brand" id="headerBrand" aria-label="Bayu Aji Wahyu Utomo home">Bayu Aji</a>
 
-  <!-- Signature Architectural Opening Screen (once per session) -->
-  <div class="opening" id="openingScreen" role="dialog" aria-modal="true" aria-label="Welcome" hidden>
-    <div class="opening-half opening-top" aria-hidden="true"></div>
-    <div class="opening-half opening-bottom" aria-hidden="true"></div>
-    <div class="opening-frame">
-      <div class="opening-top-bar">
-        <span class="mono-meta" data-i18n="opening.coord">Purwakarta, ID — Mechatronics &amp; AI</span>
-        <span class="mono-meta">2026</span>
-      </div>
+    <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">
+      <span class="lang-opt is-active" data-lang="en">EN</span>
+      <span class="lang-sep">/</span>
+      <span class="lang-opt" data-lang="id">ID</span>
+    </button>
+  </header>
 
-      <div class="opening-center">
-        <h1 class="opening-title">
-          Bayu Aji <em class="serif-accent">Wahyu Utomo</em>
-        </h1>
-        <div class="opening-rule" aria-hidden="true"></div>
-      </div>
+  <!-- Full-Viewport Live 3D Workshop Canvas -->
+  <div class="workshop-stage" id="workshopStage">
+    <canvas id="workshopCanvas" aria-label="Interactive 3D mechatronics workshop"></canvas>
+    <div class="workshop-tooltip" id="workshopTooltip" hidden></div>
 
-      <div class="opening-bottom-bar">
-        <span class="mono-meta opening-hint" data-i18n="opening.hint">Portfolio Archive</span>
-        <button type="button" class="opening-enter" id="openingEnter">
-          <span data-i18n="opening.enter">Enter</span>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </button>
+    <div class="home-overlay" id="homeOverlay">
+      <h1 class="home-title">Bayu Aji Wahyu Utomo</h1>
+      <p class="home-hint mono-meta" data-i18n="home.hint">Drag to look around · Click an object to open</p>
+    </div>
+  </div>
+
+  <!-- Fallback shown only if WebGL is unavailable or prefers-reduced-motion -->
+  <div class="home-fallback" id="homeFallback" hidden>
+    <div class="home-fallback-inner">
+      <h1 class="home-title">Bayu Aji Wahyu Utomo</h1>
+      <p class="home-statement" data-i18n="home.statement">
+        Building industrial control systems, embedded hardware, and practical IoT devices from wiring to firmware.
+      </p>
+      <div class="home-actions">
+        <a href="#/work" class="btn-primary" data-i18n="home.cta">Projects</a>
+        <a href="#/background" class="text-link" data-i18n="nav.background">Background</a>
+        <a href="#/contact" class="text-link" data-i18n="nav.contact">Contact</a>
       </div>
     </div>
   </div>
 
-  <!-- Minimal Adaptive Top Chrome -->
-  <header class="site-header is-home" id="siteHeader">
-    <div class="shell header-inner">
-      <a href="#/home" class="brand" id="headerBrand" aria-label="Bayu Aji Wahyu Utomo home">
-        <span>Bayu Aji</span>
-      </a>
+  <!-- Fullscreen Gaussian Blur Scrim + Glass Pop-Up Overlays -->
+  <div class="overlay-scrim" id="overlayScrim" hidden aria-hidden="true">
+    <!-- POP-UP 1: PROJECTS (Unified Split-Screen) -->
+    <section
+      class="glass-modal glass-modal-work"
+      id="panel-work"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="workTitle"
+      hidden
+    >
+      <button type="button" class="modal-close" data-close-overlay aria-label="Close">×</button>
 
-      <a href="#/home" class="back-room-btn" id="backRoomBtn" hidden>
-        <span aria-hidden="true">←</span>
-        <span data-i18n="nav.backRoom">Back to Room</span>
-      </a>
-
-      <div class="header-actions">
-        <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">
-          <span class="lang-opt is-active" data-lang="en">EN</span>
-          <span class="lang-sep">/</span>
-          <span class="lang-opt" data-lang="id">ID</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Multi-View App Container -->
-  <main id="appMain" class="app-main" tabindex="-1">
-    <!-- VIEW 1: HOME (Interactive 3D Workshop Diorama) -->
-    <section class="view view-home" id="view-home" data-view="home" hidden>
-      <div class="workshop-stage" id="workshopStage">
-        <canvas id="workshopCanvas" aria-label="Interactive 3D mechatronics workshop"></canvas>
-        <div class="workshop-tooltip" id="workshopTooltip" hidden></div>
-
-        <div class="home-overlay">
-          <p class="mono-meta home-location" data-i18n="home.meta">Purwakarta, ID — Mechatronics &amp; AI</p>
-          <h1 class="home-title">
-            Bayu Aji <em class="serif-accent">Wahyu Utomo</em>
-          </h1>
-          <p class="home-hint mono-meta" data-i18n="home.hint">Drag to look around · Click a station to open</p>
-        </div>
-      </div>
-
-      <!-- Fallback shown only if WebGL is unavailable or prefers-reduced-motion -->
-      <div class="shell home-layout home-fallback" id="homeFallback" hidden>
-        <div class="home-copy">
-          <p class="mono-meta home-location" data-i18n="home.meta">Purwakarta, ID — Mechatronics &amp; AI</p>
-          <h1 class="home-title">
-            Bayu Aji<br />
-            <em class="serif-accent">Wahyu Utomo</em>
-          </h1>
-          <p class="home-statement" data-i18n="home.statement">
-            Building industrial control systems, embedded hardware, and practical IoT devices from wiring to firmware.
-          </p>
-          <div class="home-actions">
-            <a href="#/work" class="btn-primary" data-i18n="home.cta">Projects</a>
-            <a href="#/background" class="text-link" data-i18n="nav.background">Background</a>
-            <a href="#/contact" class="text-link" data-i18n="nav.contact">Contact</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 2: UNIFIED PROJECTS SHOWCASE (Editorial Split-Screen) -->
-    <section class="view view-work" id="view-work" data-view="work" hidden>
-      <div class="shell view-pad">
-        <div class="view-head">
+      <div class="glass-modal-body">
+        <div class="modal-head">
           <div>
-            <h1 class="view-title" data-i18n="work.title">Selected Work</h1>
-            <p class="view-sub" data-i18n="work.sub">4 builds across robotics, embedded IoT, and product design.</p>
+            <h2 class="modal-title" id="workTitle" data-i18n="work.title">Selected Work</h2>
+            <p class="modal-sub" data-i18n="work.sub">4 builds across robotics, embedded IoT, and product design.</p>
           </div>
 
           <div class="filter-links" role="tablist" aria-label="Filter projects">
@@ -143,15 +110,24 @@
       </div>
     </section>
 
-    <!-- VIEW 3: BACKGROUND (Editorial Dossier View) -->
-    <section class="view view-background" id="view-background" data-view="background" hidden>
-      <div class="shell view-pad">
+    <!-- POP-UP 2: BACKGROUND (Editorial 2-Column Dossier) -->
+    <section
+      class="glass-modal glass-modal-bg"
+      id="panel-background"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bgTitle"
+      hidden
+    >
+      <button type="button" class="modal-close" data-close-overlay aria-label="Close">×</button>
+
+      <div class="glass-modal-body">
         <div class="dossier-hero">
           <div class="dossier-identity">
             <img src="assets/profile.jfif" alt="Bayu Aji Wahyu Utomo" class="profile-thumb" id="profileThumb" />
             <div>
-              <h1 class="view-title" data-i18n="bg.title">Background</h1>
-              <p class="view-sub" data-i18n="bg.sub">Industrial internship, leadership, technical skills, and education.</p>
+              <h2 class="modal-title" id="bgTitle" data-i18n="bg.title">Background</h2>
+              <p class="modal-sub" data-i18n="bg.sub">Industrial internship, leadership, technical skills, and education.</p>
             </div>
           </div>
 
@@ -163,10 +139,10 @@
 
         <div class="bg-grid">
           <div class="bg-block">
-            <h2 class="block-label" data-i18n="bg.experience">Experience</h2>
+            <h3 class="block-label" data-i18n="bg.experience">Experience</h3>
             <div class="entry">
               <div class="entry-head">
-                <h3 class="entry-title">PT Liftech Abdi Perkasa</h3>
+                <h4 class="entry-title">PT Liftech Abdi Perkasa</h4>
                 <span class="mono-meta" data-i18n="bg.liftechDate">Jul 2023 – Dec 2023</span>
               </div>
               <p class="entry-role" data-i18n="bg.liftechRole">Engineering Helper &amp; Inventory Staff Intern — Cikarang Barat</p>
@@ -178,10 +154,10 @@
           </div>
 
           <div class="bg-block">
-            <h2 class="block-label" data-i18n="bg.leadership">Leadership</h2>
+            <h3 class="block-label" data-i18n="bg.leadership">Leadership</h3>
             <div class="entry">
               <div class="entry-head">
-                <h3 class="entry-title">HIMATRONIKA-AI</h3>
+                <h4 class="entry-title">HIMATRONIKA-AI</h4>
                 <span class="mono-meta" data-i18n="bg.himaDate">Feb 2026 – Present</span>
               </div>
               <p class="entry-role" data-i18n="bg.himaRole">Head of Organizational Resource Development (PSDO)</p>
@@ -190,7 +166,7 @@
 
             <div class="entry">
               <div class="entry-head">
-                <h3 class="entry-title">BEM REMA UPI Purwakarta</h3>
+                <h4 class="entry-title">BEM REMA UPI Purwakarta</h4>
                 <span class="mono-meta">2025</span>
               </div>
               <p class="entry-role" data-i18n="bg.bemRole">Staff, Ministry of Human Resource Development</p>
@@ -199,28 +175,28 @@
           </div>
 
           <div class="bg-block">
-            <h2 class="block-label" data-i18n="bg.skills">Skills</h2>
+            <h3 class="block-label" data-i18n="bg.skills">Skills</h3>
             <div class="skills-columns">
               <div class="skill-group">
-                <h3 class="skill-heading" data-i18n="bg.skillAuto">Automation &amp; Electrical</h3>
+                <h4 class="skill-heading" data-i18n="bg.skillAuto">Automation &amp; Electrical</h4>
                 <p class="skill-items">PLC Programming, Electrical Wiring, Sensors &amp; Transducers, Preventive Maintenance</p>
               </div>
               <div class="skill-group">
-                <h3 class="skill-heading" data-i18n="bg.skillEmbedded">Embedded &amp; IoT</h3>
+                <h4 class="skill-heading" data-i18n="bg.skillEmbedded">Embedded &amp; IoT</h4>
                 <p class="skill-items">ESP32 / ESP32-S3, Arduino Uno, TinyML (Random Forest), Firebase RTDB</p>
               </div>
               <div class="skill-group">
-                <h3 class="skill-heading" data-i18n="bg.skillCad">CAD &amp; Interface</h3>
+                <h4 class="skill-heading" data-i18n="bg.skillCad">CAD &amp; Interface</h4>
                 <p class="skill-items">Autodesk Fusion 360, SolidWorks, SolidCraft, Figma UI Design</p>
               </div>
             </div>
           </div>
 
           <div class="bg-block">
-            <h2 class="block-label" data-i18n="bg.education">Education</h2>
+            <h3 class="block-label" data-i18n="bg.education">Education</h3>
             <div class="entry">
               <div class="entry-head">
-                <h3 class="entry-title">Universitas Pendidikan Indonesia</h3>
+                <h4 class="entry-title">Universitas Pendidikan Indonesia</h4>
                 <span class="mono-meta" data-i18n="bg.upiDate">2024 – Present</span>
               </div>
               <p class="entry-role" data-i18n="bg.upiDegree">B.Eng., Mechatronics &amp; Artificial Intelligence — Purwakarta Campus</p>
@@ -228,7 +204,7 @@
 
             <div class="entry">
               <div class="entry-head">
-                <h3 class="entry-title">SMK LEONARDO</h3>
+                <h4 class="entry-title">SMK LEONARDO</h4>
                 <span class="mono-meta" data-i18n="bg.smkDate">Jun 2021 – Jul 2024</span>
               </div>
               <p class="entry-role" data-i18n="bg.smkDesc">Vocational High School — Klaten</p>
@@ -238,55 +214,58 @@
       </div>
     </section>
 
-    <!-- VIEW 4: CONTACT (Closing Studio Card View) -->
-    <section class="view view-contact" id="view-contact" data-view="contact" hidden>
-      <div class="shell contact-layout">
-        <div class="contact-main">
-          <p class="mono-meta contact-kicker" data-i18n="contact.kicker">Purwakarta / Klaten, Indonesia</p>
-          <h1 class="contact-title" data-i18n="contact.title">
-            Let&apos;s build something <em class="serif-accent">reliable.</em>
-          </h1>
+    <!-- POP-UP 3: CONTACT (Compact Centered Glass Card) -->
+    <section
+      class="glass-modal glass-modal-contact"
+      id="panel-contact"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contactTitle"
+      hidden
+    >
+      <button type="button" class="modal-close" data-close-overlay aria-label="Close">×</button>
 
-          <button type="button" class="contact-email-display" id="copyEmailBtn">
-            <span class="contact-email-text">bayuajiwahyuutama@gmail.com</span>
-            <span class="mono-meta contact-copy-hint" data-i18n="contact.copy">Click to copy</span>
-          </button>
+      <div class="glass-modal-body contact-modal-body">
+        <h2 class="contact-title" id="contactTitle" data-i18n="contact.title">
+          Let&apos;s build something <em class="serif-accent">reliable.</em>
+        </h2>
 
-          <div class="contact-links-row">
-            <a
-              class="contact-pill"
-              href="https://www.linkedin.com/in/bayu-aji-wahyu-utama-43b79b329"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>LinkedIn</span>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17L17 7M9 7h8v8" />
-              </svg>
-            </a>
+        <button type="button" class="contact-email-display" id="copyEmailBtn">
+          <span class="contact-email-text">bayuajiwahyuutama@gmail.com</span>
+          <span class="mono-meta contact-copy-hint" data-i18n="contact.copy">Click to copy</span>
+        </button>
 
-            <a class="contact-pill mono-val" href="tel:0821359962101">0821-35996-2101</a>
+        <div class="contact-links-row">
+          <a
+            class="contact-pill"
+            href="https://www.linkedin.com/in/bayu-aji-wahyu-utama-43b79b329"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>LinkedIn</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </a>
 
-            <a
-              class="contact-pill contact-pill-accent"
-              href="assets/CV_Bayu_Aji_Wahyu_Utomo.pdf"
-              download="CV_Bayu_Aji_Wahyu_Utomo.pdf"
-            >
-              <span data-i18n="contact.cvText">Download CV (PDF)</span>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 4v12M7 11l5 5 5-5M5 20h14" />
-              </svg>
-            </a>
-          </div>
+          <a class="contact-pill mono-val" href="tel:0821359962101">0821-35996-2101</a>
+
+          <a
+            class="contact-pill contact-pill-accent"
+            href="assets/CV_Bayu_Aji_Wahyu_Utomo.pdf"
+            download="CV_Bayu_Aji_Wahyu_Utomo.pdf"
+          >
+            <span data-i18n="contact.cvText">Download CV (PDF)</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v12M7 11l5 5 5-5M5 20h14" />
+            </svg>
+          </a>
         </div>
 
-        <footer class="contact-footer">
-          <span class="mono-meta">© 2026 Bayu Aji Wahyu Utomo</span>
-          <span class="mono-meta" data-i18n="footer.loc">Klaten, Central Java · Purwakarta Campus</span>
-        </footer>
+        <p class="mono-meta contact-foot-note">© 2026 Bayu Aji Wahyu Utomo · Purwakarta / Klaten</p>
       </div>
     </section>
-  </main>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

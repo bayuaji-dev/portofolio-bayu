@@ -9,6 +9,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // Elevated 3/4 architectural corner camera framing
 const DEFAULT_CAM_POS = new THREE.Vector3(4.65, 2.9, 4.95);
 const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.18, -0.42);
+const INTRO_CAM_POS = new THREE.Vector3(7.4, 4.5, 6.8);
 
 const COLORS = {
   bg: 0x0f0f0e,
@@ -176,6 +177,7 @@ function initWorkshop() {
   let rafId = 0;
   let hoveredStation = null;
   let flyingTo = null;
+  let overlayOpen = false;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(COLORS.bg);
@@ -601,7 +603,7 @@ function initWorkshop() {
   }
 
   canvas.addEventListener("pointermove", (e) => {
-    if (!running || flyingTo) return;
+    if (!running || flyingTo || overlayOpen) return;
     updatePointer(e);
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(allMeshes, false);
@@ -615,11 +617,11 @@ function initWorkshop() {
 
   canvas.addEventListener("pointerdown", (e) => {
     downPos = { x: e.clientX, y: e.clientY };
-    if (!hoveredStation) canvas.style.cursor = "grabbing";
+    if (!hoveredStation && !overlayOpen) canvas.style.cursor = "grabbing";
   });
 
   canvas.addEventListener("pointerup", (e) => {
-    if (!running || flyingTo) return;
+    if (!running || flyingTo || overlayOpen) return;
     canvas.style.cursor = hoveredStation ? "pointer" : "grab";
     if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) return;
 
@@ -632,15 +634,7 @@ function initWorkshop() {
     if (!st) return;
 
     renderTooltip(null, 0, 0);
-    flyingTo = {
-      startTime: performance.now(),
-      duration: 580,
-      fromPos: camera.position.clone(),
-      fromTarget: controls.target.clone(),
-      toPos: st.focusPos,
-      toTarget: st.focusTarget,
-      route: st.route
-    };
+    window.location.hash = st.route;
   });
 
   canvas.addEventListener("pointerleave", () => {
@@ -677,19 +671,14 @@ function initWorkshop() {
       controls.target.lerpVectors(flyingTo.fromTarget, flyingTo.toTarget, ease);
       controls.update();
       if (t >= 1) {
-        const dest = flyingTo.route;
         flyingTo = null;
-        if (window.triggerPortfolioWipe) {
-          window.triggerPortfolioWipe(() => {
-            window.location.hash = dest;
-          });
-        } else {
-          window.location.hash = dest;
-        }
       }
     } else {
       controls.update();
     }
+
+    // Subtle slow breathing warm light so the background feels alive behind frosted glass
+    lampSpot.intensity = 22 + Math.sin(now * 0.0012) * 1.4;
 
     // Subtle dramatic dimming of fill light & amber rim focus on hovered station
     const dimTarget = hoveredStation ? 0.56 : 1.0;
@@ -742,16 +731,60 @@ function initWorkshop() {
     controls.update();
   }
 
+  function playIntroDolly() {
+    camera.position.copy(INTRO_CAM_POS);
+    controls.target.copy(DEFAULT_TARGET);
+    flyingTo = {
+      startTime: performance.now(),
+      duration: 1350,
+      fromPos: INTRO_CAM_POS.clone(),
+      fromTarget: DEFAULT_TARGET.clone(),
+      toPos: DEFAULT_CAM_POS.clone(),
+      toTarget: DEFAULT_TARGET.clone()
+    };
+  }
+
+  function setOverlayOpen(isOpen, panelKey) {
+    overlayOpen = Boolean(isOpen);
+    controls.enabled = !overlayOpen;
+    hoveredStation = null;
+    renderTooltip(null, 0, 0);
+
+    if (overlayOpen) {
+      const route = panelKey === "work" ? "#/work" : panelKey === "background" ? "#/background" : "#/contact";
+      const st = stations.find((s) => s.route === route);
+      if (st) {
+        const subtlePos = DEFAULT_CAM_POS.clone().lerp(st.focusPos, 0.38);
+        const subtleTarget = DEFAULT_TARGET.clone().lerp(st.focusTarget, 0.38);
+        flyingTo = {
+          startTime: performance.now(),
+          duration: 620,
+          fromPos: camera.position.clone(),
+          fromTarget: controls.target.clone(),
+          toPos: subtlePos,
+          toTarget: subtleTarget
+        };
+      }
+    } else {
+      flyingTo = {
+        startTime: performance.now(),
+        duration: 620,
+        fromPos: camera.position.clone(),
+        fromTarget: controls.target.clone(),
+        toPos: DEFAULT_CAM_POS.clone(),
+        toTarget: DEFAULT_TARGET.clone()
+      };
+    }
+  }
+
   function setLanguage(lang) {
     activeLang = lang === "id" ? "id" : "en";
   }
 
-  window.Workshop3D = { pause, resume, resetCamera, setLanguage };
+  window.Workshop3D = { pause, resume, resetCamera, playIntroDolly, setOverlayOpen, setLanguage };
 
-  const hash = window.location.hash || "#/home";
-  if (hash === "#/home" || hash === "" || hash === "#") {
-    resume();
-  }
+  // Keep the 3D room running smoothly live behind everything
+  resume();
 }
 
 try {

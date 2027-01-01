@@ -420,54 +420,70 @@ function renderWorkSplit() {
   });
 }
 
-function updateHeaderForView(viewName) {
-  const header = document.getElementById("siteHeader");
-  const brand = document.getElementById("headerBrand");
-  const backBtn = document.getElementById("backRoomBtn");
-  const isHome = viewName === "home";
-  if (header) header.classList.toggle("is-home", isHome);
-  if (brand) brand.hidden = !isHome;
-  if (backBtn) backBtn.hidden = isHome;
+function updateHeaderForView() {
+  // Floating chrome stays minimal on the full-screen 3D room
+}
+
+let activePanelKey = null;
+let closeTimer = null;
+
+function openOverlay(panelKey) {
+  const scrim = document.getElementById("overlayScrim");
+  const targetPanel = document.getElementById(`panel-${panelKey}`);
+  if (!scrim || !targetPanel) return;
+
+  clearTimeout(closeTimer);
+  activePanelKey = panelKey;
+
+  document.querySelectorAll(".glass-modal").forEach((m) => {
+    const isTarget = m === targetPanel;
+    m.hidden = !isTarget;
+    m.classList.remove("is-open");
+  });
+
+  scrim.hidden = false;
+  scrim.setAttribute("aria-hidden", "false");
+  void scrim.offsetWidth;
+  scrim.classList.add("is-open");
+  requestAnimationFrame(() => {
+    targetPanel.classList.add("is-open");
+  });
+
+  if (window.Workshop3D && typeof window.Workshop3D.setOverlayOpen === "function") {
+    window.Workshop3D.setOverlayOpen(true, panelKey);
+  }
+}
+
+function closeOverlay() {
+  const scrim = document.getElementById("overlayScrim");
+  if (!scrim || scrim.hidden) return;
+
+  activePanelKey = null;
+  document.querySelectorAll(".glass-modal").forEach((m) => m.classList.remove("is-open"));
+  scrim.classList.remove("is-open");
+  scrim.setAttribute("aria-hidden", "true");
+
+  clearTimeout(closeTimer);
+  closeTimer = setTimeout(() => {
+    scrim.hidden = true;
+    document.querySelectorAll(".glass-modal").forEach((m) => {
+      m.hidden = true;
+    });
+  }, 260);
+
+  if (window.Workshop3D && typeof window.Workshop3D.setOverlayOpen === "function") {
+    window.Workshop3D.setOverlayOpen(false, null);
+  }
 }
 
 function showView(viewName) {
   currentView = viewName;
-  updateHeaderForView(viewName);
-
-  document.querySelectorAll(".view").forEach((el) => {
-    const match = el.dataset.view === viewName;
-    el.hidden = !match;
-    el.classList.remove("is-entering");
-    if (match) {
-      void el.offsetWidth;
-      el.classList.add("is-entering");
-    }
-  });
-
-  window.scrollTo({ top: 0, behavior: "instant" });
-
-  if (window.Workshop3D) {
-    if (viewName === "home") {
-      window.Workshop3D.resume();
-      window.Workshop3D.resetCamera();
-    } else {
-      window.Workshop3D.pause();
-    }
+  if (viewName === "home") {
+    closeOverlay();
+  } else {
+    openOverlay(viewName);
   }
 }
-
-window.triggerPortfolioWipe = function (callback) {
-  const wipe = document.getElementById("viewWipe");
-  if (!wipe) {
-    callback();
-    return;
-  }
-  wipe.classList.add("is-active");
-  setTimeout(() => {
-    callback();
-    setTimeout(() => wipe.classList.remove("is-active"), 180);
-  }, 240);
-};
 
 function parseRoute() {
   const hash = window.location.hash || "#/home";
@@ -532,35 +548,45 @@ function fallbackCopy(text) {
 function initOpening() {
   const screen = document.getElementById("openingScreen");
   const enterBtn = document.getElementById("openingEnter");
+  const overlay = document.getElementById("homeOverlay");
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const seen = sessionStorage.getItem("portfolio-opening-seen") === "1";
 
-  if (!screen || prefersReduced || seen) {
+  const revealHome = () => {
+    if (overlay) overlay.classList.add("is-revealed");
+  };
+
+  if (!screen || prefersReduced) {
     if (screen) screen.remove();
+    revealHome();
     return;
   }
-
-  screen.hidden = false;
-  document.body.classList.add("opening-active");
 
   let closed = false;
   const dismiss = () => {
     if (closed) return;
     closed = true;
-    sessionStorage.setItem("portfolio-opening-seen", "1");
     screen.classList.add("is-closing");
-    document.body.classList.remove("opening-active");
-    setTimeout(() => screen.remove(), 760);
+    if (window.Workshop3D && typeof window.Workshop3D.playIntroDolly === "function") {
+      window.Workshop3D.playIntroDolly();
+    }
+    setTimeout(revealHome, 550);
+    setTimeout(() => screen.remove(), 800);
   };
 
-  const timer = setTimeout(dismiss, 2800);
+  const timer = setTimeout(dismiss, 1950);
 
   if (enterBtn) {
-    enterBtn.addEventListener("click", () => {
+    enterBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       clearTimeout(timer);
       dismiss();
     });
   }
+
+  screen.addEventListener("click", () => {
+    clearTimeout(timer);
+    dismiss();
+  });
 
   window.addEventListener(
     "keydown",
@@ -586,6 +612,28 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   window.addEventListener("hashchange", parseRoute);
+
+  // Overlay close interactions: × button, Esc key, clicking blurred scrim
+  document.querySelectorAll("[data-close-overlay]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      window.location.hash = "#/home";
+    });
+  });
+
+  const scrim = document.getElementById("overlayScrim");
+  if (scrim) {
+    scrim.addEventListener("click", (e) => {
+      if (e.target === scrim) {
+        window.location.hash = "#/home";
+      }
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && activePanelKey) {
+      window.location.hash = "#/home";
+    }
+  });
 
   document.getElementById("langToggle").addEventListener("click", () => {
     applyLanguage(currentLang === "en" ? "id" : "en");
