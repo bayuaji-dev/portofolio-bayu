@@ -819,6 +819,8 @@ window.showInteractiveGuide = function () {
 };
 
 window.hideInteractiveGuide = function () {
+  const layer = document.getElementById("guideLayer");
+  if (layer) layer.hidden = false;
   if (document.body.dataset.introPhase === "done") return;
   document.body.dataset.introPhase = "done";
   // Keep 3D beacon tags alive in the room; CSS hides only the guide card & vignette.
