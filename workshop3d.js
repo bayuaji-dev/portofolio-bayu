@@ -747,13 +747,14 @@ function initWorkshop() {
   oculus.position.y = WALL_HEIGHT + DOME_HEIGHT - 0.18;
   scene.add(oculus);
 
-  // Classic 6-Arm Brass Chandelier (overhead hero lighting fixture)
+  // Classic 6-Arm Brass Chandelier (overhead hero lighting fixture, clearly visible in view)
   const chandelier = new THREE.Group();
-  chandelier.position.set(0, 5.25, 0);
-  const chanChain = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 3.0, 10), brassMat);
-  chanChain.position.y = 1.6;
+  chandelier.position.set(0, 3.85, 0);
+  chandelier.scale.setScalar(1.15);
+  const chanChain = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 4.2, 10), brassMat);
+  chanChain.position.y = 2.2;
   const chanCanopy = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.14, 0.08, 20), brassMat);
-  chanCanopy.position.y = 3.02;
+  chanCanopy.position.y = 4.18;
   const chanCol = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.68, 16), brassMat);
   chanCol.position.y = 0.08;
   const crystalMat = new THREE.MeshPhysicalMaterial({ color: 0xf4eee2, transparent: true, opacity: 0.55, roughness: 0.08, metalness: 0.1, clearcoat: 1.0 });
