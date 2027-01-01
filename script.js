@@ -18,7 +18,8 @@ const I18N = {
     "nav.contact": "Contact",
 
     "home.meta": "Purwakarta, ID — Mechatronics & AI",
-    "home.hint": "Drag to look around · Click a station to open",
+    "home.sub": "Mechatronics & AI Student · Automation & IoT",
+    "home.hint": "Drag to orbit · Click any labeled object to view details",
     "home.statement": "Building industrial control systems, embedded hardware, and practical IoT devices from wiring to firmware.",
     "home.cta": "Projects",
 
@@ -92,7 +93,8 @@ const I18N = {
     "nav.contact": "Kontak",
 
     "home.meta": "Purwakarta, ID — Mekatronika & AI",
-    "home.hint": "Geser untuk melihat · Klik objek utama untuk membuka",
+    "home.sub": "Mahasiswa Mekatronika & AI · Otomasi & IoT",
+    "home.hint": "Geser untuk putar · Klik benda berlabel untuk info",
     "home.statement": "Mengerjakan sistem kontrol industri, hardware embedded, dan perangkat IoT dari wiring hingga firmware.",
     "home.cta": "Proyek",
 
@@ -931,6 +933,15 @@ document.addEventListener("DOMContentLoaded", () => {
       window.location.hash = "#/home";
     });
   }
+
+  // Minimal HR Quick-Jump Bar
+  document.querySelectorAll("#hrQuickBar [data-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      window.hideInteractiveGuide();
+      const target = btn.getAttribute("data-jump");
+      if (target) window.location.hash = target;
+    });
+  });
 
   document.getElementById("langToggle").addEventListener("click", () => {
     applyLanguage(currentLang === "en" ? "id" : "en");

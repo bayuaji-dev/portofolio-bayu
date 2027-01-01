@@ -1128,12 +1128,12 @@ function initWorkshop() {
   addContactShadow(scene, -0.26, 0.979, -0.44, 0.68, 0.46, 0.62);
   registerStation(monitor, {
     route: "#/work",
-    title: { en: "01 · Projects", id: "01 · Proyek" },
-    preview: { en: "4 builds — Robotics, IoT & AI", id: "4 karya — Robotika, IoT & AI" },
+    title: { en: "Projects", id: "Proyek" },
+    preview: { en: "4 Selected Engineering & IoT Works", id: "4 Proyek Pilihan Teknik & IoT" },
     focusPos: new THREE.Vector3(-0.26, 1.62, 1.55),
     focusTarget: new THREE.Vector3(-0.26, 1.52, -0.44),
     lightPos: new THREE.Vector3(-0.26, 1.85, 0.1),
-    beaconLabel: { en: "All Projects", id: "Semua Proyek" }
+    beaconLabel: { en: "Projects", id: "Proyek" }
   });
 
   // Station 2: Walnut-Framed Cork-Linen Pinboard (3 Sheets + Logos + EN/ID)
@@ -1483,13 +1483,13 @@ function initWorkshop() {
 
   registerStation(board, {
     route: "#/background",
-    title: { en: "02 · Background", id: "02 · Profil" },
-    preview: { en: "Zoom in on pinboard", id: "Zoom ke papan profil" },
+    title: { en: "Background", id: "Profil" },
+    preview: { en: "Bio, Education, Orgs & Certifications", id: "Biodata, Pendidikan, Organisasi & Sertifikat" },
     focusPos: boardZoomPos,
     focusTarget: boardZoomTarget,
     lightPos: board.position.clone().addScaledVector(boardNormal, 1.0),
     isBoard: true,
-    beaconLabel: { en: "Bio & Archive", id: "Biodata & Arsip" }
+    beaconLabel: { en: "Background", id: "Profil" }
   });
 
   // Station 3: Metal Desk Contact Card -> #/contact
@@ -1503,8 +1503,8 @@ function initWorkshop() {
   addContactShadow(card, 0, 0.003, 0, 0.56, 0.36, 0.55);
   registerStation(card, {
     route: "#/contact",
-    title: { en: "03 · Contact", id: "03 · Kontak" },
-    preview: { en: "Email · LinkedIn · CV", id: "Email · LinkedIn · CV" },
+    title: { en: "Contact", id: "Kontak" },
+    preview: { en: "Email, LinkedIn & Collaboration", id: "Email, LinkedIn & Kolaborasi" },
     focusPos: new THREE.Vector3(0.62, 1.48, 1.25),
     focusTarget: new THREE.Vector3(0.54, 0.99, 0.34),
     lightPos: new THREE.Vector3(0.54, 1.32, 0.55),
@@ -1709,7 +1709,7 @@ function initWorkshop() {
 
   function renderTooltip(station, x, y, sheetTarget) {
     if (!tooltip) return;
-    if (!station) { tooltip.hidden = true; return; }
+    if (!station || window.innerWidth < 720) { tooltip.hidden = true; return; }
     tooltip.hidden = false;
     if (boardMode && station.isBoard) {
       const labelMap = {

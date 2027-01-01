@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20270102m" />
+  <link rel="stylesheet" href="styles.css?v=20270102s" />
   <script type="importmap">
     {
       "imports": {
@@ -105,13 +105,30 @@
 
     <div class="home-overlay" id="homeOverlay">
       <h1 class="home-title">Bayu Aji Wahyu Utomo</h1>
-      <p class="home-hint mono-meta" data-i18n="home.hint">Drag to look around · Click an object to open</p>
+      <p class="home-subtitle" data-i18n="home.sub">Mechatronics &amp; AI Student · Automation &amp; IoT</p>
+      <p class="home-hint mono-meta" data-i18n="home.hint">Drag to orbit · Click any labeled object to view details</p>
       <nav class="mobile-quick-nav" aria-label="Quick navigation">
         <a href="#/work" data-i18n="home.cta">Projects</a>
         <a href="#/background" data-i18n="nav.background">Background</a>
         <a href="#/contact" data-i18n="nav.contact">Contact</a>
       </nav>
     </div>
+
+    <!-- Minimal HR Quick-Jump Capsule (bottom-center, safe edge) -->
+    <nav class="hr-quick-bar" id="hrQuickBar" aria-label="Quick jump">
+      <button type="button" class="hr-quick-btn" data-jump="#/background">
+        <span class="hr-dot" aria-hidden="true"></span>
+        <span data-i18n="nav.background">Background</span>
+      </button>
+      <button type="button" class="hr-quick-btn" data-jump="#/work">
+        <span class="hr-dot" aria-hidden="true"></span>
+        <span data-i18n="home.cta">Projects</span>
+      </button>
+      <button type="button" class="hr-quick-btn" data-jump="#/contact">
+        <span class="hr-dot" aria-hidden="true"></span>
+        <span data-i18n="nav.contact">Contact</span>
+      </button>
+    </nav>
   </div>
 
   <!-- Fallback shown only if WebGL is unavailable or prefers-reduced-motion -->
@@ -386,7 +403,7 @@
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20270102r"></script>
-  <script type="module" src="workshop3d.js?v=20270102r"></script>
+  <script src="script.js?v=20270102s"></script>
+  <script type="module" src="workshop3d.js?v=20270102s"></script>
 </body>
 </html>

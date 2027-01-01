@@ -1774,3 +1774,88 @@ body[data-intro-phase="scene2"] .guide-card {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =====================================================================
+   HR-Friendly Subtitle & Minimal Quick-Jump Bar
+   ===================================================================== */
+.home-subtitle {
+  margin: 0.3rem 0 0.2rem;
+  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: rgba(236, 232, 225, 0.78);
+  letter-spacing: -0.01em;
+}
+
+.hr-quick-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.32rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(15, 15, 14, 0.62);
+  border: 1px solid rgba(236, 232, 225, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+body.intro-landed .hr-quick-bar {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body[data-intro-phase="scene1"] .hr-quick-bar,
+body:has(.overlay-scrim.is-open) .hr-quick-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hr-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.42rem 0.82rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(236, 232, 225, 0.86);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.hr-quick-btn:hover {
+  background: rgba(236, 232, 225, 0.09);
+  color: #ECE8E1;
+}
+
+.hr-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #C88A4B;
+  opacity: 0.72;
+}
+
+@media (max-width: 720px) {
+  .hr-quick-bar {
+    bottom: 1rem;
+    padding: 0.26rem 0.34rem;
+  }
+  .hr-quick-btn {
+    padding: 0.38rem 0.62rem;
+    font-size: 0.66rem;
+  }
+}
