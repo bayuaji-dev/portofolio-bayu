@@ -1,0 +1,7 @@
+Taruh file asli kamu di folder ini:
+1. profile.jpg                  -> Foto profil formal / semi-formal
+2. line-follower.jpg            -> Foto alat / hasil CAD sasis Line Follower Robot
+3. iot-pond.jpg                 -> Foto prototipe / dashboard proyek IoT kolam ikan
+4. CV_Bayu_Aji_Wahyu_Utomo.pdf  -> File CV 1 lembar versi ATS
+
+Setelah menaruh file di sini, buka script.js (baris paling atas) lalu isi nama path di objek SITE_MEDIA.
