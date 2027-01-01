@@ -7,10 +7,10 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-// Dead-center architectural framing around X = 0
-const DEFAULT_CAM_POS = new THREE.Vector3(0.75, 2.72, 6.35);
-const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.55, -0.55);
-const INTRO_CAM_POS = new THREE.Vector3(1.9, 3.65, 8.2);
+// Dead-center architectural framing around X = 0 (fits floor robot on right cleanly)
+const DEFAULT_CAM_POS = new THREE.Vector3(0.85, 2.86, 6.85);
+const DEFAULT_TARGET = new THREE.Vector3(0.05, 1.52, -0.52);
+const INTRO_CAM_POS = new THREE.Vector3(2.0, 3.85, 8.6);
 
 // Readable dark architectural finishes (no pure-black void)
 const COLORS = {
@@ -49,6 +49,49 @@ function showFallback() {
 /* =====================================================================
    Procedural CanvasTextures (Wood, Foam, Monitor, Cutting Mat)
    ===================================================================== */
+function makePlasterTexture(maxAniso) {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#2b2a27";
+  ctx.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 9000; i++) {
+    const x = Math.random() * c.width;
+    const y = Math.random() * c.height;
+    const r = 0.7 + Math.random() * 1.6;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(255,250,240,0.03)" : "rgba(0,0,0,0.045)";
+    ctx.fillRect(x, y, r, r);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
+function makeTrackPadTexture(maxAniso) {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 384;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#181816";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = "rgba(236, 232, 225, 0.78)";
+  ctx.lineWidth = 10;
+  ctx.setLineDash([28, 18]);
+  ctx.beginPath();
+  ctx.moveTo(40, 320);
+  ctx.bezierCurveTo(160, 290, 190, 110, 472, 74);
+  ctx.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
 function makeWoodTexture(maxAniso) {
   const c = document.createElement("canvas");
   c.width = 512;
@@ -350,10 +393,10 @@ function initWorkshop() {
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: !isMobile,
+    antialias: true,
     powerPreference: "high-performance"
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(initW, initH, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.38;
@@ -391,19 +434,22 @@ function initWorkshop() {
   scene.add(rimLight);
 
   // Downward tungsten desk lamp SpotLight
-  const lampSpot = new THREE.SpotLight(0xffbc78, 20, 12, Math.PI / 3.6, 0.72, 1.25);
+  const lampSpot = new THREE.SpotLight(0xffbc78, 22, 12, Math.PI / 3.5, 0.74, 1.3);
   lampSpot.position.set(1.38, 2.0, -0.46);
   lampSpot.target.position.set(0.25, 0.95, -0.22);
   lampSpot.castShadow = !isMobile;
-  lampSpot.shadow.mapSize.set(1024, 1024);
+  lampSpot.shadow.mapSize.set(2048, 2048);
   lampSpot.shadow.bias = -0.0004;
+  lampSpot.shadow.normalBias = 0.03;
   scene.add(lampSpot);
   scene.add(lampSpot.target);
 
-  // Under-shelf warm LED grazing light
-  const shelfLedLight = new THREE.PointLight(COLORS.brass, 2.0, 3.8, 2);
-  shelfLedLight.position.set(-1.35, 1.98, -1.35);
-  scene.add(shelfLedLight);
+  // Soft downward grazing shelf SpotLight (wide angle, decay: 2, gentle intensity)
+  const shelfSpot = new THREE.SpotLight(0xffcf94, 4.5, 4.8, Math.PI / 2.2, 0.92, 2);
+  shelfSpot.position.set(-2.05, 2.68, -1.05);
+  shelfSpot.target.position.set(-2.05, 2.08, -1.35);
+  scene.add(shelfSpot);
+  scene.add(shelfSpot.target);
 
   // Dedicated reading fill light in front of the styrofoam pinboard
   const boardReadLight = new THREE.PointLight(0xfff1dc, 1.2, 5.5, 1.6);
@@ -417,7 +463,14 @@ function initWorkshop() {
   // =================================================================
   // Materials
   // =================================================================
-  const wallMat = new THREE.MeshStandardMaterial({ color: COLORS.wall, roughness: 0.92, metalness: 0.02 });
+  const plasterTex = makePlasterTexture(maxAniso);
+  const wallMat = new THREE.MeshStandardMaterial({
+    map: plasterTex,
+    bumpMap: plasterTex,
+    bumpScale: 0.011,
+    roughness: 0.92,
+    metalness: 0.0
+  });
   const floorMat = new THREE.MeshStandardMaterial({ color: COLORS.floor, roughness: 0.9, metalness: 0.04 });
   const slatMat = new THREE.MeshStandardMaterial({ color: COLORS.slat, roughness: 0.88, metalness: 0.04 });
   const woodMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture(maxAniso), roughness: 0.65, metalness: 0.06 });
@@ -454,21 +507,27 @@ function initWorkshop() {
   rightWall.receiveShadow = true;
   scene.add(rightWall);
 
-  // Subtle vertical acoustic slats framing both sides of the back wall
-  const slatGeo = new THREE.BoxGeometry(0.065, 4.2, 0.035);
+  // Subtle vertical acoustic slats cleanly forward from back wall (z front = -1.59)
+  const slatGeo = new THREE.BoxGeometry(0.062, 4.2, 0.032);
   for (let i = 0; i < 8; i++) {
     const sL = new THREE.Mesh(slatGeo, slatMat);
-    sL.position.set(-3.8 + i * 0.2, 2.2, -1.57);
+    sL.position.set(-3.8 + i * 0.2, 2.2, -1.545);
     scene.add(sL);
     const sR = new THREE.Mesh(slatGeo, slatMat);
-    sR.position.set(2.4 + i * 0.2, 2.2, -1.57);
+    sR.position.set(2.4 + i * 0.2, 2.2, -1.545);
     scene.add(sR);
   }
 
-  // Baseboards
-  const bbBack = new THREE.Mesh(new THREE.BoxGeometry(16, 0.12, 0.05), graphiteMat);
-  bbBack.position.set(0, 0.06, -1.56);
+  // Non-overlapping corner baseboards
+  const bbBack = new THREE.Mesh(new THREE.BoxGeometry(9.02, 0.12, 0.045), graphiteMat);
+  bbBack.position.set(0, 0.06, -1.565);
   scene.add(bbBack);
+  const bbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.12, 11.8), graphiteMat);
+  bbLeft.position.set(-4.485, 0.06, 4.35);
+  scene.add(bbLeft);
+  const bbRight = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.12, 11.8), graphiteMat);
+  bbRight.position.set(4.485, 0.06, 4.35);
+  scene.add(bbRight);
 
   // =================================================================
   // Centered Workbench, Shelf, Chair & Non-Clickable Props
@@ -534,91 +593,37 @@ function initWorkshop() {
   chair.add(seat, backrest, stem, base);
   scene.add(chair);
 
-  // Side shelf (left of pinboard) with Line Follower & Pond Sensor props
-  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.06, 0.4), woodMat);
-  shelf.position.set(-2.05, 2.08, -1.38);
+  // Side shelf (left of pinboard) with flat backing strip clear of slats
+  const shelfBacking = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.34, 0.025), graphiteMat);
+  shelfBacking.position.set(-2.05, 2.0, -1.515);
+  scene.add(shelfBacking);
+
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.06, 0.44), woodMat);
+  shelf.position.set(-2.05, 2.08, -1.29);
   shelf.castShadow = true;
   shelf.receiveShadow = true;
   scene.add(shelf);
 
-  [-2.58, -1.52].forEach((bx) => {
-    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.32), brassMat);
-    bracket.position.set(bx, 1.96, -1.42);
+  [-2.62, -1.48].forEach((bx) => {
+    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.34), brassMat);
+    bracket.position.set(bx, 1.95, -1.34);
     scene.add(bracket);
   });
 
-  // Under-shelf LED strip
+  // Soft under-shelf LED strip cleanly separated below shelf
   const shelfLed = new THREE.Mesh(
-    new THREE.BoxGeometry(1.22, 0.014, 0.02),
-    new THREE.MeshStandardMaterial({ color: 0xffc88a, emissive: 0xc88a4b, emissiveIntensity: 1.5 })
+    new THREE.BoxGeometry(1.26, 0.012, 0.018),
+    new THREE.MeshStandardMaterial({ color: 0xffc88a, emissive: 0xc88a4b, emissiveIntensity: 1.0 })
   );
-  shelfLed.position.set(-2.05, 2.045, -1.54);
+  shelfLed.position.set(-2.05, 2.042, -1.47);
   scene.add(shelfLed);
 
-  // Non-clickable Line Follower prop on shelf
-  const lf = new THREE.Group();
-  lf.position.set(-2.32, 2.13, -1.35);
-  const lfBody = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.05, 0.24), metalLightMat);
-  lfBody.position.y = 0.04;
-  const lfBar = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.02, 0.045), brassMat);
-  lfBar.position.set(0, 0.025, 0.14);
-  lf.add(lfBody, lfBar);
-  scene.add(lf);
-
-  // Non-clickable Pond Sensor prop on shelf
-  const pond = new THREE.Group();
-  pond.position.set(-1.72, 2.13, -1.35);
-  const pondBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.2), metalLightMat);
-  pondBox.position.y = 0.09;
-  const pondProbe = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.15, 10), brassMat);
-  pondProbe.position.set(0.08, 0.23, 0.03);
-  pond.add(pondBox, pondProbe);
-  scene.add(pond);
-
-  // Non-clickable HelpBand stand on desk left
-  const band = new THREE.Group();
-  band.position.set(-1.26, 0.97, -0.36);
-  const bandBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.03, 18), graphiteMat);
-  bandBase.position.y = 0.015;
-  const bandPost = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.18, 12), metalLightMat);
-  bandPost.position.y = 0.11;
-  const bandLoop = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 12, 24), graphiteMat);
-  bandLoop.position.set(0, 0.26, 0);
-  bandLoop.rotation.y = 0.45;
-  const bandCore = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.062, 0.038), brassMat);
-  bandCore.position.set(0.03, 0.27, 0.08);
-  bandCore.rotation.y = 0.45;
-  band.add(bandBase, bandPost, bandLoop, bandCore);
-  scene.add(band);
-
-  // Non-clickable Articulated Desk Lamp on right corner
-  const lamp = new THREE.Group();
-  lamp.position.set(1.48, 0.97, -0.48);
-  const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.045, 20), graphiteMat);
-  lampBase.position.y = 0.022;
-  const lampArm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.72, 12), metalLightMat);
-  lampArm1.position.set(0.04, 0.38, -0.03);
-  lampArm1.rotation.z = -0.22;
-  const lampArm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.5, 12), metalLightMat);
-  lampArm2.position.set(-0.08, 0.84, 0.02);
-  lampArm2.rotation.z = 0.78;
-  const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.22, 20, 1, true), graphiteMat);
-  lampShade.position.set(-0.22, 0.98, 0.04);
-  lampShade.rotation.z = 0.45;
-  const lampBulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.05, 16, 16),
-    new THREE.MeshStandardMaterial({ color: 0xffe0b2, emissive: 0xffaa52, emissiveIntensity: 2.4, roughness: 0.2 })
-  );
-  lampBulb.position.set(-0.2, 0.93, 0.04);
-  lamp.add(lampBase, lampArm1, lampArm2, lampShade, lampBulb);
-  scene.add(lamp);
-
-  // Stacked notebooks on desk right
-  const nb1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.032, 0.28), metalLightMat);
-  nb1.position.set(0.95, 0.986, -0.86);
+  // Stacked notebooks on desk right (decorative)
+  const nb1 = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.028, 0.24), metalLightMat);
+  nb1.position.set(1.06, 0.984, -0.94);
   nb1.rotation.y = -0.14;
-  const nb2 = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.028, 0.24), graphiteMat);
-  nb2.position.set(0.95, 1.016, -0.86);
+  const nb2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.024, 0.22), graphiteMat);
+  nb2.position.set(1.06, 1.01, -0.94);
   nb2.rotation.y = 0.08;
   scene.add(nb1, nb2);
 
@@ -691,32 +696,32 @@ function initWorkshop() {
     lightPos: new THREE.Vector3(-0.22, 1.85, -0.2)
   });
 
-  // Station 2: Wide 3D Styrofoam Pinboard -> #/background (direct camera zoom!)
+  // Station 2: Wide 3D Styrofoam Pinboard -> #/background (clean Z separation, zero z-fighting!)
   const board = new THREE.Group();
-  board.position.set(0.25, 2.52, -1.52);
+  board.position.set(0.25, 2.66, -1.5);
 
-  // Slim dark anodized frame + foamcore backing + bottom marker ledge
-  const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(2.68, 1.56, 0.06), graphiteMat);
+  const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(2.68, 1.56, 0.05), graphiteMat);
+  boardFrame.position.z = 0.0;
   const foamBack = new THREE.Mesh(
-    new THREE.BoxGeometry(2.54, 1.42, 0.045),
+    new THREE.BoxGeometry(2.54, 1.42, 0.022),
     new THREE.MeshStandardMaterial({ map: makeFoamTexture(maxAniso), roughness: 0.96, metalness: 0.0 })
   );
-  foamBack.position.z = 0.02;
+  foamBack.position.z = 0.038;
   const boardLedge = new THREE.Mesh(new THREE.BoxGeometry(2.56, 0.04, 0.1), graphiteMat);
-  boardLedge.position.set(0, -0.74, 0.065);
+  boardLedge.position.set(0, -0.74, 0.072);
   board.add(boardFrame, foamBack, boardLedge);
 
-  // Top rail warm LED grazing strip
+  // Top rail warm LED grazing strip strictly forward in Z
   const topLed = new THREE.Mesh(
-    new THREE.BoxGeometry(2.3, 0.014, 0.02),
-    new THREE.MeshStandardMaterial({ color: 0xffd19c, emissive: 0xc88a4b, emissiveIntensity: 1.4 })
+    new THREE.BoxGeometry(2.26, 0.012, 0.018),
+    new THREE.MeshStandardMaterial({ color: 0xffd19c, emissive: 0xc88a4b, emissiveIntensity: 1.25 })
   );
-  topLed.position.set(0, 0.745, 0.065);
+  topLed.position.set(0, 0.74, 0.082);
   board.add(topLed);
 
-  // ONE Single Creative Editorial Dossier Sheet (smaller, pinned at top-left of board)
-  const SHEET_W = 1.42;
-  const SHEET_H = 0.8;
+  // ONE Single Creative Editorial Dossier Sheet (centered, balanced margins)
+  const SHEET_W = 1.66;
+  const SHEET_H = 0.93;
   const portraitImg = new Image();
   portraitImg.crossOrigin = "anonymous";
   let portraitLoaded = false;
@@ -919,8 +924,8 @@ function initWorkshop() {
   }
 
   const sheetGroup = new THREE.Group();
-  sheetGroup.position.set(-0.46, 0.22, 0.058);
-  sheetGroup.rotation.z = -0.0175; // subtle -1° hand-pinned tilt
+  sheetGroup.position.set(0, 0.02, 0.072);
+  sheetGroup.rotation.z = -0.015; // subtle hand-pinned tilt
 
   const sheetFaceMat = new THREE.MeshStandardMaterial({
     map: drawEditorialDossierCanvas(activeLang),
@@ -979,10 +984,191 @@ function initWorkshop() {
     route: "#/background",
     title: { en: "02 · Background", id: "02 · Profil" },
     preview: { en: "Zoom in on dossier sheet", id: "Zoom ke lembar profil" },
-    focusPos: new THREE.Vector3(0.25, 2.52, 1.28),
-    focusTarget: new THREE.Vector3(0.25, 2.52, -1.52),
-    lightPos: new THREE.Vector3(0.25, 2.52, -0.5),
+    focusPos: new THREE.Vector3(0.25, 2.66, 1.32),
+    focusTarget: new THREE.Vector3(0.25, 2.66, -1.5),
+    lightPos: new THREE.Vector3(0.25, 2.66, -0.45),
     isBoard: true
+  });
+
+  // =================================================================
+  // 4 Direct Clickable 3D Project Props
+  // =================================================================
+  // Project Prop 1: Line Follower Robot on curved floor track pad (right of desk)
+  const trackPad = new THREE.Mesh(
+    new THREE.BoxGeometry(1.18, 0.016, 0.88),
+    new THREE.MeshStandardMaterial({ map: makeTrackPadTexture(maxAniso), roughness: 0.92 })
+  );
+  trackPad.position.set(2.38, 0.008, -0.15);
+  trackPad.rotation.y = -0.18;
+  trackPad.receiveShadow = true;
+  scene.add(trackPad);
+
+  const lfProp = new THREE.Group();
+  lfProp.position.set(2.32, 0.016, -0.12);
+  lfProp.rotation.y = -0.42;
+  const lfPlate = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.045, 0.34), metalLightMat);
+  lfPlate.position.y = 0.055;
+  const lfPcb = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.032, 0.2), graphiteMat);
+  lfPcb.position.set(0, 0.09, -0.03);
+  const lfArrayBar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.024, 0.06), graphiteMat);
+  lfArrayBar.position.set(0, 0.035, 0.21);
+  for (let i = -2; i <= 2; i++) {
+    const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 10), brassMat);
+    dot.position.set(i * 0.068, 0.05, 0.21);
+    lfProp.add(dot);
+  }
+  const lfWheelGeo = new THREE.CylinderGeometry(0.065, 0.065, 0.045, 18);
+  lfWheelGeo.rotateZ(Math.PI / 2);
+  const lfHubGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.05, 12);
+  lfHubGeo.rotateZ(Math.PI / 2);
+  [-0.25, 0.25].forEach((wx) => {
+    const wh = new THREE.Mesh(lfWheelGeo, graphiteMat);
+    wh.position.set(wx, 0.065, -0.04);
+    const hb = new THREE.Mesh(lfHubGeo, brassMat);
+    hb.position.set(wx, 0.065, -0.04);
+    lfProp.add(wh, hb);
+  });
+  lfProp.add(lfPlate, lfPcb, lfArrayBar);
+  registerStation(lfProp, {
+    route: "#/work/line-follower",
+    title: { en: "Line Follower Robot", id: "Line Follower Robot" },
+    preview: { en: "Chassis & SolidCraft CAD", id: "Sasis & CAD SolidCraft" },
+    focusPos: new THREE.Vector3(2.25, 0.85, 1.35),
+    focusTarget: new THREE.Vector3(2.32, 0.08, -0.12),
+    lightPos: new THREE.Vector3(2.32, 0.55, 0.15)
+  });
+
+  // Project Prop 2: IoT Pond Water Quality (left wall shelf — tank + probe + ESP32 box)
+  const pondProp = new THREE.Group();
+  pondProp.position.set(-2.05, 2.11, -1.27);
+  const tankOuter = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.28, 0.3),
+    new THREE.MeshStandardMaterial({
+      color: 0x3b4d52,
+      transparent: true,
+      opacity: 0.42,
+      roughness: 0.18,
+      metalness: 0.1
+    })
+  );
+  tankOuter.position.set(-0.22, 0.14, 0);
+  const waterBlock = new THREE.Mesh(
+    new THREE.BoxGeometry(0.42, 0.18, 0.26),
+    new THREE.MeshStandardMaterial({
+      color: 0x2f5f66,
+      transparent: true,
+      opacity: 0.65,
+      roughness: 0.22
+    })
+  );
+  waterBlock.position.set(-0.22, 0.1, 0);
+  const probe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 10), brassMat);
+  probe1.position.set(-0.12, 0.24, 0.04);
+  const probe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.2, 10), metalLightMat);
+  probe2.position.set(-0.22, 0.23, -0.04);
+  const espBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.22), graphiteMat);
+  espBox.position.set(0.28, 0.11, 0);
+  const statusLed = new THREE.Mesh(
+    new THREE.SphereGeometry(0.018, 10, 10),
+    new THREE.MeshStandardMaterial({ color: 0x52c87e, emissive: 0x38b366, emissiveIntensity: 1.8 })
+  );
+  statusLed.position.set(0.18, 0.16, 0.115);
+  const dcMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.14, 14), metalLightMat);
+  dcMotor.rotation.z = Math.PI / 2;
+  dcMotor.position.set(0.28, 0.275, 0);
+  pondProp.add(tankOuter, waterBlock, probe1, probe2, espBox, statusLed, dcMotor);
+  registerStation(pondProp, {
+    route: "#/work/iot-pond",
+    title: { en: "IoT Pond Water Quality", id: "IoT Pond Water Quality" },
+    preview: { en: "Best of the Best · Sensors & Control", id: "Best of the Best · Sensor & Kontrol" },
+    focusPos: new THREE.Vector3(-1.85, 2.52, -0.05),
+    focusTarget: new THREE.Vector3(-2.05, 2.26, -1.27),
+    lightPos: new THREE.Vector3(-2.05, 2.55, -0.85)
+  });
+
+  // Project Prop 3: HelpBand Wristband Stand (desk left)
+  const bandProp = new THREE.Group();
+  bandProp.position.set(-1.26, 0.97, -0.34);
+  const bBase = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.032, 22), graphiteMat);
+  bBase.position.y = 0.016;
+  const bPost = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 14), metalLightMat);
+  bPost.position.y = 0.115;
+  const bStrap = new THREE.Mesh(
+    new THREE.TorusGeometry(0.1, 0.022, 14, 28),
+    new THREE.MeshStandardMaterial({ color: 0x151514, roughness: 0.78 })
+  );
+  bStrap.position.set(0, 0.28, 0);
+  bStrap.rotation.y = 0.48;
+  const bShell = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.072, 0.044), graphiteMat);
+  bShell.position.set(0.036, 0.29, 0.092);
+  bShell.rotation.y = 0.48;
+  const bTrim = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.01, 0.046), brassMat);
+  bTrim.position.set(0.036, 0.326, 0.092);
+  bTrim.rotation.y = 0.48;
+  const bLed = new THREE.Mesh(
+    new THREE.SphereGeometry(0.008, 8, 8),
+    new THREE.MeshStandardMaterial({ color: 0xffc88a, emissive: 0xc88a4b, emissiveIntensity: 1.6 })
+  );
+  bLed.position.set(0.055, 0.29, 0.112);
+  bandProp.add(bBase, bPost, bStrap, bShell, bTrim, bLed);
+  registerStation(bandProp, {
+    route: "#/work/helpband",
+    title: { en: "HelpBand", id: "HelpBand" },
+    preview: { en: "0.9297 F1-Score · TinyML SOS", id: "0.9297 F1-Score · TinyML SOS" },
+    focusPos: new THREE.Vector3(-0.98, 1.52, 0.65),
+    focusTarget: new THREE.Vector3(-1.26, 1.24, -0.34),
+    lightPos: new THREE.Vector3(-1.26, 1.48, -0.05)
+  });
+
+  // Project Prop 4: Jejak Baca (articulated reading lamp + open book + clip-on ESP32-CAM)
+  const jejakProp = new THREE.Group();
+  jejakProp.position.set(1.42, 0.97, -0.46);
+  const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.042, 22), graphiteMat);
+  lBase.position.y = 0.021;
+  const lArm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.72, 12), metalLightMat);
+  lArm1.position.set(0.04, 0.38, -0.03);
+  lArm1.rotation.z = -0.22;
+  const lArm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.5, 12), metalLightMat);
+  lArm2.position.set(-0.08, 0.84, 0.02);
+  lArm2.rotation.z = 0.78;
+  const lShade = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.22, 20, 1, true), graphiteMat);
+  lShade.position.set(-0.22, 0.98, 0.04);
+  lShade.rotation.z = 0.45;
+  const lBulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.05, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0xffe0b2, emissive: 0xffaa52, emissiveIntensity: 2.3, roughness: 0.2 })
+  );
+  lBulb.position.set(-0.2, 0.93, 0.04);
+  // Open hardcover book underneath light cone
+  const bookCover = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.018, 0.32), graphiteMat);
+  bookCover.position.set(-0.46, 0.009, 0.14);
+  const pageLeft = new THREE.Mesh(
+    new THREE.BoxGeometry(0.21, 0.022, 0.29),
+    new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.94 })
+  );
+  pageLeft.position.set(-0.57, 0.024, 0.14);
+  pageLeft.rotation.z = 0.04;
+  const pageRight = new THREE.Mesh(
+    new THREE.BoxGeometry(0.21, 0.022, 0.29),
+    new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.94 })
+  );
+  pageRight.position.set(-0.35, 0.024, 0.14);
+  pageRight.rotation.z = -0.04;
+  // Tiny clip-on ESP32-CAM folding arm
+  const camArm = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.16, 0.022), brassMat);
+  camArm.position.set(-0.46, 0.09, -0.01);
+  camArm.rotation.x = 0.28;
+  const camHead = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.048, 0.045), graphiteMat);
+  camHead.position.set(-0.46, 0.16, 0.02);
+  camHead.rotation.x = 0.55;
+  jejakProp.add(lBase, lArm1, lArm2, lShade, lBulb, bookCover, pageLeft, pageRight, camArm, camHead);
+  registerStation(jejakProp, {
+    route: "#/work/jejak-baca",
+    title: { en: "Jejak Baca", id: "Jejak Baca" },
+    preview: { en: "92.8% SUS · Smart Reading Lamp", id: "92.8% SUS · Lampu Baca Pintar" },
+    focusPos: new THREE.Vector3(1.12, 1.88, 1.05),
+    focusTarget: new THREE.Vector3(1.05, 1.24, -0.32),
+    lightPos: new THREE.Vector3(1.0, 1.55, -0.05)
   });
 
   // Station 3: Metal Desk Contact Card -> #/contact (pop-up)
@@ -1252,16 +1438,21 @@ function initWorkshop() {
     renderTooltip(null, 0, 0);
 
     if (overlayOpen) {
-      const route = panelKey === "work" ? "#/work" : "#/contact";
-      const st = stations.find((s) => s.route === route);
+      const targetRoute =
+        panelKey === "contact"
+          ? "#/contact"
+          : window.location.hash && window.location.hash.startsWith("#/work/")
+            ? window.location.hash
+            : "#/work";
+      const st = stations.find((s) => s.route === targetRoute) || stations.find((s) => s.route === "#/work");
       if (st) {
         flyingTo = {
           startTime: performance.now(),
-          duration: 620,
+          duration: 460,
           fromPos: camera.position.clone(),
           fromTarget: controls.target.clone(),
-          toPos: DEFAULT_CAM_POS.clone().lerp(st.focusPos, 0.36),
-          toTarget: DEFAULT_TARGET.clone().lerp(st.focusTarget, 0.36)
+          toPos: DEFAULT_CAM_POS.clone().lerp(st.focusPos, 0.42),
+          toTarget: DEFAULT_TARGET.clone().lerp(st.focusTarget, 0.42)
         };
       }
     } else if (!boardMode) {

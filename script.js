@@ -32,6 +32,7 @@ const I18N = {
     "work.role": "Role",
     "work.outcome": "Outcome",
     "work.figma": "Open in Figma",
+    "work.viewAll": "View all projects",
 
     "bg.title": "Background",
     "bg.sub": "Mechatronics & AI undergraduate · Klaten / Purwakarta",
@@ -95,6 +96,7 @@ const I18N = {
     "work.role": "Peran",
     "work.outcome": "Hasil",
     "work.figma": "Buka di Figma",
+    "work.viewAll": "Lihat semua proyek",
 
     "bg.title": "Profil",
     "bg.sub": "Mahasiswa Mekatronika & AI · Klaten / Purwakarta",
@@ -301,6 +303,7 @@ let currentLang = localStorage.getItem("portfolio-lang") || "en";
 let currentFilter = "all";
 let currentView = "home";
 let selectedSlug = PROJECTS[0].slug;
+let singleProjectMode = false;
 
 function applyLanguage(lang) {
   currentLang = lang === "id" ? "id" : "en";
@@ -390,7 +393,17 @@ function renderWorkSplit() {
   void showcaseEl.offsetWidth;
   showcaseEl.classList.add("is-swapping");
 
+  const workSplit = document.querySelector(".work-split");
+  const workHead = document.querySelector("#panel-work .modal-head");
+  if (workSplit) workSplit.classList.toggle("is-single", singleProjectMode);
+  if (workHead) workHead.classList.toggle("is-single", singleProjectMode);
+
+  const viewAllHtml = singleProjectMode
+    ? `<button type="button" class="view-all-link" id="viewAllProjectsBtn">← ${dict["work.viewAll"]}</button>`
+    : "";
+
   showcaseEl.innerHTML = `
+    ${viewAllHtml}
     <div class="showcase-cover">
       <img src="${active.cover}" alt="${active.title}" style="object-position: ${active.coverPos}" />
     </div>
@@ -424,6 +437,15 @@ function renderWorkSplit() {
 
     <div class="detail-gallery">${galleryHtml}</div>
   `;
+
+  const viewAllBtn = document.getElementById("viewAllProjectsBtn");
+  if (viewAllBtn) {
+    viewAllBtn.addEventListener("click", () => {
+      singleProjectMode = false;
+      window.location.hash = "#/work";
+      renderWorkSplit();
+    });
+  }
 
   showcaseEl.querySelectorAll("img").forEach((img) => {
     attachImgFallback(img, img.alt);
@@ -529,12 +551,15 @@ function parseRoute() {
   } else if (parts[0] === "work") {
     if (parts[1] && PROJECTS.some((p) => p.slug === parts[1])) {
       selectedSlug = parts[1];
+      singleProjectMode = true;
       currentFilter = "all";
       document.querySelectorAll(".filter-link").forEach((b) => {
         const active = b.dataset.filter === "all";
         b.classList.toggle("is-active", active);
         b.setAttribute("aria-selected", String(active));
       });
+    } else {
+      singleProjectMode = false;
     }
     renderWorkSplit();
     showView("work");

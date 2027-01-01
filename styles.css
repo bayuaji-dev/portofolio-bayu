@@ -829,6 +829,37 @@ body.intro-landed .floating-chrome {
   align-items: start;
 }
 
+.work-split.is-single {
+  grid-template-columns: 1fr;
+}
+
+.work-split.is-single .work-index {
+  display: none;
+}
+
+.modal-head.is-single .filter-links {
+  display: none;
+}
+
+.view-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgba(200, 138, 75, 0.45);
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.view-all-link:hover {
+  border-color: var(--accent);
+  opacity: 0.85;
+}
+
 .work-index {
   border-top: 1px solid var(--border);
 }
