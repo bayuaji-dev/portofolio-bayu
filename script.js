@@ -778,8 +778,8 @@ function initOpening() {
     setTimeout(() => screen.remove(), 950);
   };
 
-  // Auto-enter after 2 seconds, or immediately on any click / key press
-  const autoTimer = setTimeout(dismiss, 2000);
+  // Auto-enter after 3.2 seconds, or immediately on any click / key press
+  const autoTimer = setTimeout(dismiss, 3200);
   screen.addEventListener("click", dismiss);
 
   window.addEventListener(

@@ -919,8 +919,15 @@ function initWorkshop() {
   rearDoorGroup.position.set(0, 0, ROOM_RADIUS - 0.12);
   rearDoorGroup.rotation.y = Math.PI;
 
-  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.92, 2.85, 0.16), stoneSolidMat);
-  doorFrame.position.y = 1.425;
+  // Open stone doorway frame (left jamb, right jamb, lintel) so oak doors & interior are clearly visible!
+  const doorJambL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.85, 0.22), stoneSolidMat);
+  doorJambL.position.set(-0.91, 1.425, 0.04);
+  const doorJambR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.85, 0.22), stoneSolidMat);
+  doorJambR.position.set(0.91, 1.425, 0.04);
+  const doorLintel = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.18, 0.22), stoneSolidMat);
+  doorLintel.position.set(0, 2.76, 0.04);
+  const doorFrame = new THREE.Group();
+  doorFrame.add(doorJambL, doorJambR, doorLintel);
   const doorArch = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 0.96, 0.16, 24, 1, false, 0, Math.PI), stoneSolidMat);
   doorArch.rotation.z = Math.PI / 2;
   doorArch.rotation.y = Math.PI / 2;
@@ -2200,22 +2207,22 @@ function initWorkshop() {
 
     if (walkIn) {
       const elapsed = now - walkIn.startTime;
-      // 0.0s–0.9s: swing doors open; 1.65s–2.5s: close doors behind camera
-      if (elapsed < 900) {
-        const k = 1 - Math.pow(1 - elapsed / 900, 3);
-        leftDoorPivot.rotation.y = -k * 1.45;
-        rightDoorPivot.rotation.y = k * 1.45;
-      } else if (elapsed > 1650 && elapsed < 2500) {
-        const k = 1 - Math.pow(1 - (elapsed - 1650) / 850, 3);
-        leftDoorPivot.rotation.y = -(1 - k) * 1.45;
-        rightDoorPivot.rotation.y = (1 - k) * 1.45;
-      } else if (elapsed >= 2500) {
+      // 0.0s–1.35s: swing doors open calmly; 2.55s–3.7s: close doors gently behind camera
+      if (elapsed < 1350) {
+        const k = 1 - Math.pow(1 - elapsed / 1350, 3);
+        leftDoorPivot.rotation.y = -k * 1.48;
+        rightDoorPivot.rotation.y = k * 1.48;
+      } else if (elapsed > 2550 && elapsed < 3700) {
+        const k = 1 - Math.pow(1 - (elapsed - 2550) / 1150, 3);
+        leftDoorPivot.rotation.y = -(1 - k) * 1.48;
+        rightDoorPivot.rotation.y = (1 - k) * 1.48;
+      } else if (elapsed >= 3700) {
         leftDoorPivot.rotation.y = 0;
         rightDoorPivot.rotation.y = 0;
       }
 
-      // 0.35s–2.3s: dolly forward through doorway into resting 3/4 view with subtle step
-      const dT = Math.max(0, Math.min((elapsed - 350) / 1950, 1));
+      // 0.5s–3.4s: unhurried dolly forward through doorway into resting 3/4 view
+      const dT = Math.max(0, Math.min((elapsed - 500) / 2900, 1));
       const ease = 1 - Math.pow(1 - dT, 3);
       camera.position.lerpVectors(walkIn.fromPos, DEFAULT_CAM_POS, ease);
       if (dT > 0 && dT < 1) {
@@ -2224,7 +2231,7 @@ function initWorkshop() {
       controls.target.lerpVectors(walkIn.fromTarget, DEFAULT_TARGET, ease);
       camera.lookAt(controls.target);
 
-      if (elapsed >= 2500) {
+      if (elapsed >= 3700) {
         walkIn = null;
         leftDoorPivot.rotation.y = 0;
         rightDoorPivot.rotation.y = 0;
@@ -2320,7 +2327,7 @@ function initWorkshop() {
       fromPos: new THREE.Vector3(0, 1.55, ROOM_RADIUS + 1.85),
       fromTarget: new THREE.Vector3(0, 1.45, 0)
     };
-    unlockControlsSoon(2650);
+    unlockControlsSoon(3850);
   }
   function focusBoard(active) {
     const next = Boolean(active);
