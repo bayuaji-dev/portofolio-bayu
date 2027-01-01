@@ -1,6 +1,6 @@
 /* =====================================================================
    Bayu Aji Wahyu Utomo — Multi-View Portfolio Logic
-   Hash Routing · EN/ID Bilingual · Zero Dependencies
+   Unified Split-Screen Work Showcase · Hash Routing · EN/ID Bilingual
    ===================================================================== */
 
 const EMAIL = "bayuajiwahyuutama@gmail.com";
@@ -8,37 +8,33 @@ const EMAIL = "bayuajiwahyuutama@gmail.com";
 const I18N = {
   en: {
     "a11y.skip": "Skip to content",
-    //"opening.coord": "Purwakarta, ID — Mechatronics & AI",
+    "opening.coord": "Purwakarta, ID — Mechatronics & AI",
     "opening.hint": "Portfolio Archive",
     "opening.enter": "Enter",
 
-    "nav.home": "Home",
-    "nav.work": "Work",
+    "nav.backRoom": "Back to Room",
     "nav.background": "Background",
     "nav.contact": "Contact",
 
     "home.meta": "Purwakarta, ID — Mechatronics & AI",
-    "home.hint": "Drag to look around · Click an object to open",
+    "home.hint": "Drag to look around · Click a station to open",
     "home.statement": "Building industrial control systems, embedded hardware, and practical IoT devices from wiring to firmware.",
-    "home.cta": "Explore Work",
-    "home.contact": "Get in touch",
+    "home.cta": "Projects",
 
     "work.title": "Selected Work",
-    "work.sub": "Hardware, embedded systems, and product design projects.",
+    "work.sub": "4 builds across robotics, embedded IoT, and product design.",
     "work.filterAll": "All",
     "work.filterIot": "IoT & AI",
     "work.filterRobotics": "Robotics",
     "work.filterUx": "UX & App",
-    "work.viewProject": "View project",
-    "work.back": "Back to Work",
     "work.problem": "Problem",
     "work.role": "Role",
     "work.outcome": "Outcome",
     "work.figma": "Open in Figma",
 
     "bg.title": "Background",
-    "bg.sub": "Experience, campus leadership, technical skills, and education.",
-    "bg.campus": "UPI Purwakarta · GPA 3.75 / 4.00",
+    "bg.sub": "Industrial internship, leadership, technical skills, and education.",
+    "bg.gpaLabel": "Mechatronics & AI · UPI",
     "bg.experience": "Experience",
     "bg.liftechDate": "Jul 2023 – Dec 2023",
     "bg.liftechRole": "Engineering Helper & Inventory Staff Intern — Cikarang Barat",
@@ -62,12 +58,7 @@ const I18N = {
 
     "contact.kicker": "Purwakarta / Klaten, Indonesia",
     "contact.title": "Let's build something <em class=\"serif-accent\">reliable.</em>",
-    "contact.sub": "Available for automation, instrumentation, and embedded systems collaborations or internship opportunities.",
-    "contact.emailLabel": "Email",
-    "contact.copy": "Copy",
-    "contact.linkedinText": "LinkedIn Profile",
-    "contact.phoneLabel": "Phone",
-    "contact.cvLabel": "Resume",
+    "contact.copy": "Click to copy",
     "contact.cvText": "Download CV (PDF)",
 
     "footer.loc": "Klaten, Central Java · Purwakarta Campus",
@@ -79,25 +70,21 @@ const I18N = {
     "opening.hint": "Arsip Portofolio",
     "opening.enter": "Masuk",
 
-    "nav.home": "Beranda",
-    "nav.work": "Proyek",
+    "nav.backRoom": "Kembali ke Ruang",
     "nav.background": "Profil",
     "nav.contact": "Kontak",
 
     "home.meta": "Purwakarta, ID — Mekatronika & AI",
-    "home.hint": "Geser untuk melihat · Klik objek untuk membuka",
+    "home.hint": "Geser untuk melihat · Klik objek utama untuk membuka",
     "home.statement": "Mengerjakan sistem kontrol industri, hardware embedded, dan perangkat IoT dari wiring hingga firmware.",
-    "home.cta": "Lihat Proyek",
-    "home.contact": "Hubungi saya",
+    "home.cta": "Proyek",
 
     "work.title": "Proyek Pilihan",
-    "work.sub": "Kumpulan proyek hardware, embedded systems, dan desain produk.",
+    "work.sub": "4 karya di bidang robotika, IoT embedded, dan desain produk.",
     "work.filterAll": "Semua",
     "work.filterIot": "IoT & AI",
     "work.filterRobotics": "Robotika",
     "work.filterUx": "UX & App",
-    "work.viewProject": "Lihat detail",
-    "work.back": "Kembali ke Proyek",
     "work.problem": "Masalah",
     "work.role": "Peran",
     "work.outcome": "Hasil",
@@ -105,7 +92,7 @@ const I18N = {
 
     "bg.title": "Profil",
     "bg.sub": "Pengalaman magang, organisasi kampus, keahlian teknis, dan pendidikan.",
-    "bg.campus": "UPI Purwakarta · IPK 3.75 / 4.00",
+    "bg.gpaLabel": "Mekatronika & AI · UPI",
     "bg.experience": "Pengalaman",
     "bg.liftechDate": "Jul 2023 – Des 2023",
     "bg.liftechRole": "Magang Engineering Helper & Staf Inventaris — Cikarang Barat",
@@ -129,12 +116,7 @@ const I18N = {
 
     "contact.kicker": "Purwakarta / Klaten, Indonesia",
     "contact.title": "Terbuka untuk kolaborasi dan <em class=\"serif-accent\">peluang magang.</em>",
-    "contact.sub": "Bisa diajak diskusi untuk proyek maupun magang di bidang otomasi, instrumentasi, dan embedded systems.",
-    "contact.emailLabel": "Email",
-    "contact.copy": "Salin",
-    "contact.linkedinText": "Profil LinkedIn",
-    "contact.phoneLabel": "Telepon",
-    "contact.cvLabel": "CV",
+    "contact.copy": "Klik untuk salin",
     "contact.cvText": "Unduh CV (PDF)",
 
     "footer.loc": "Klaten, Jawa Tengah · Kampus Purwakarta",
@@ -144,21 +126,91 @@ const I18N = {
 
 const PROJECTS = [
   {
+    slug: "line-follower",
+    index: "01",
+    category: "robotics",
+    year: "2026",
+    title: "Line Follower Robot",
+    note: { en: "Chassis & CAD", id: "Sasis & CAD" },
+    highlight: false,
+    cover: "assets/line-follower.jfif",
+    coverPos: "center 55%",
+    lead: {
+      en: "Autonomous track-following robot focused on structural chassis layout and clean component installation.",
+      id: "Robot pengikut garis dengan fokus pengerjaan pada struktur sasis dan perakitan hardware."
+    },
+    problem: {
+      en: "Loose mounting and uneven weight distribution caused unstable cornering and messy wiring across electronics bays.",
+      id: "Posisi komponen yang kurang presisi membuat bobot tidak seimbang dan jalur kabel rawan mengganggu pergerakan."
+    },
+    role: {
+      en: "Modeled the chassis in SolidCraft with dedicated sensor and controller mounts, then completed physical assembly and cable routing.",
+      id: "Membuat model sasis di SolidCraft lengkap dengan dudukan sensor serta modul kontrol, lalu mengerjakan perakitan fisik dan penataan kabel."
+    },
+    outcome: {
+      en: "Produced a rigid, balanced frame with clear wiring clearance and consistent wheel alignment.",
+      id: "Menghasilkan rangka kokoh dan seimbang dengan ruang kabel lega serta posisi roda yang sejajar."
+    },
+    tags: ["SolidCraft CAD", "Chassis Design", "Hardware Mounting", "Mechanical Assembly"],
+    gallery: [
+      {
+        src: "assets/line-follower-chassis.jpg",
+        caption: { en: "3D CAD chassis model (SolidCraft)", id: "Model 3D CAD sasis (SolidCraft)" },
+        full: true
+      }
+    ]
+  },
+  {
+    slug: "iot-pond",
+    index: "02",
+    category: "iot",
+    year: "2026",
+    title: "IoT Pond Water Quality",
+    note: { en: "Best of the Best", id: "Best of the Best" },
+    highlight: true,
+    cover: "assets/iot-pond.jfif",
+    coverPos: "center 72%",
+    lead: {
+      en: "Automated water quality sensing, DC motor actuation, and live monitoring for catfish and pangasius ponds.",
+      id: "Prototipe pemantauan dan kontrol otomatis kualitas air untuk budidaya lele dan patin."
+    },
+    problem: {
+      en: "Manual water quality checks in freshwater ponds are inconsistent and slow to catch drops in pond conditions.",
+      id: "Pengecekan kualitas air kolam secara manual memakan waktu dan sering terlambat mendeteksi penurunan kondisi air."
+    },
+    role: {
+      en: "Integrated water quality sensors with Arduino Uno and ESP32, connected DC motor actuators for automated response, and linked live readings to a monitoring dashboard.",
+      id: "Mengintegrasikan sensor kualitas air ke Arduino Uno dan ESP32, menghubungkan aktuator motor DC untuk respons otomatis, serta mengirim data ke dashboard pemantauan."
+    },
+    outcome: {
+      en: "Named Best of the Best Project in Sensors & Transducers and AI & Data Analytics.",
+      id: "Meraih predikat Best of the Best Project pada mata kuliah Sensors & Transducers serta AI & Data Analytics."
+    },
+    tags: ["Arduino Uno", "ESP32", "Water Quality Sensors", "DC Motor", "Dashboard"],
+    gallery: [
+      {
+        src: "assets/iot-pond-prototype.jpg",
+        caption: { en: "Hardware prototype and live dashboard", id: "Prototipe alat dan dashboard real-time" }
+      },
+      {
+        src: "assets/iot-pond-award.jpg",
+        caption: { en: "Best of the Best award certificate", id: "Sertifikat Best of the Best" }
+      }
+    ]
+  },
+  {
     slug: "helpband",
+    index: "03",
     category: "iot",
     year: "2026",
     title: "HelpBand",
-    note: { en: "Best Project 2026", id: "Best Project 2026" },
+    note: { en: "0.9297 F1-Score · Best Project", id: "0.9297 F1-Score · Best Project" },
     highlight: true,
     cover: "assets/helpband-poster.jpg",
     coverPos: "center",
-    summary: {
-      en: "Wristband that detects SOS hand gestures offline on an ESP32-S3 with heart-rate gating.",
-      id: "Gelang pendeteksi gestur darurat SOS secara lokal di ESP32-S3 dengan cek detak jantung."
-    },
     lead: {
-      en: "Smart SOS gesture wristband built for emergencies when a user cannot reach a phone or press a button.",
-      id: "Gelang pintar SOS untuk kondisi darurat ketika pengguna tidak sempat menjangkau ponsel atau menekan tombol."
+      en: "Smart SOS gesture wristband executing Random Forest inference offline on ESP32-S3 with heart-rate gating.",
+      id: "Gelang pintar SOS yang menjalankan model Random Forest secara lokal di ESP32-S3 dengan cek detak jantung."
     },
     problem: {
       en: "Elderly and vulnerable users often cannot unlock a phone or locate a physical panic button during sudden emergencies.",
@@ -193,48 +245,8 @@ const PROJECTS = [
     ]
   },
   {
-    slug: "iot-pond",
-    category: "iot",
-    year: "2026",
-    title: "IoT Pond Water Quality",
-    note: { en: "Best of the Best", id: "Best of the Best" },
-    highlight: true,
-    cover: "assets/iot-pond.jfif",
-    coverPos: "center 72%",
-    summary: {
-      en: "Automated water quality sensing, DC motor actuation, and live monitoring for fish ponds.",
-      id: "Pemantauan kualitas air, aktuasi motor DC otomatis, dan dashboard real-time untuk kolam ikan."
-    },
-    lead: {
-      en: "Prototype monitoring and actuation system for catfish and pangasius ponds.",
-      id: "Prototipe pemantauan dan kontrol otomatis kualitas air untuk budidaya lele dan patin."
-    },
-    problem: {
-      en: "Manual water quality checks in freshwater ponds are inconsistent and slow to catch drops in pond conditions.",
-      id: "Pengecekan kualitas air kolam secara manual memakan waktu dan sering terlambat mendeteksi penurunan kondisi air."
-    },
-    role: {
-      en: "Integrated water quality sensors with Arduino Uno and ESP32, connected DC motor actuators for automated response, and linked live readings to a monitoring dashboard.",
-      id: "Mengintegrasikan sensor kualitas air ke Arduino Uno dan ESP32, menghubungkan aktuator motor DC untuk respons otomatis, serta mengirim data ke dashboard pemantauan."
-    },
-    outcome: {
-      en: "Named Best of the Best Project in Sensors & Transducers and AI & Data Analytics.",
-      id: "Meraih predikat Best of the Best Project pada mata kuliah Sensors & Transducers serta AI & Data Analytics."
-    },
-    tags: ["Arduino Uno", "ESP32", "Water Quality Sensors", "DC Motor", "Dashboard"],
-    gallery: [
-      {
-        src: "assets/iot-pond-prototype.jpg",
-        caption: { en: "Hardware prototype and live dashboard", id: "Prototipe alat dan dashboard real-time" }
-      },
-      {
-        src: "assets/iot-pond-award.jpg",
-        caption: { en: "Best of the Best award certificate", id: "Sertifikat Best of the Best" }
-      }
-    ]
-  },
-  {
     slug: "jejak-baca",
+    index: "04",
     category: "ux",
     year: "2026",
     title: "Jejak Baca",
@@ -243,13 +255,9 @@ const PROJECTS = [
     cover: "assets/jejakbaca-infographic.jpg",
     coverPos: "top center",
     figmaUrl: "https://www.figma.com/design/WfrZJ1zjIK4waM3PdRcnSM/readingfootprint?node-id=0-1&t=KTq0QhZANlfQ11f2-1",
-    summary: {
-      en: "Clip-on reading lamp with ESP32-CAM page tracking paired with a habit app.",
-      id: "Lampu baca jepit dengan kamera pelacak halaman ESP32-CAM dan aplikasi kebiasaan membaca."
-    },
     lead: {
-      en: "Smart reading lamp and mobile app ecosystem built to cut digital distraction during study sessions.",
-      id: "Ekosistem lampu baca pintar dan aplikasi mobile untuk mengurangi distraksi digital saat membaca."
+      en: "Clip-on reading lamp with ESP32-CAM page tracking paired with a gamified reading habit app.",
+      id: "Ekosistem lampu baca jepit dengan kamera pelacak halaman ESP32-CAM dan aplikasi kebiasaan membaca."
     },
     problem: {
       en: "Surveyed 59 students: 71.1% reported eye strain from screens, 64.4% wanted a quieter environment, and 47.5% faced frequent digital distraction.",
@@ -276,51 +284,13 @@ const PROJECTS = [
         full: true
       }
     ]
-  },
-  {
-    slug: "line-follower",
-    category: "robotics",
-    year: "2026",
-    title: "Line Follower Robot",
-    note: { en: "Chassis & CAD", id: "Sasis & CAD" },
-    highlight: false,
-    cover: "assets/line-follower.jfif",
-    coverPos: "center 55%",
-    summary: {
-      en: "Mechanical chassis layout, 3D CAD modeling, and tidy hardware mounting for track running.",
-      id: "Desain sasis 3D CAD dan pemasangan komponen yang rapi agar robot stabil di lintasan."
-    },
-    lead: {
-      en: "Autonomous track-following robot with a focus on structural chassis layout and component installation.",
-      id: "Robot pengikut garis dengan fokus pengerjaan pada struktur sasis dan perakitan hardware."
-    },
-    problem: {
-      en: "Loose mounting and uneven weight distribution caused unstable cornering and messy wiring across electronics bays.",
-      id: "Posisi komponen yang kurang presisi membuat bobot tidak seimbang dan jalur kabel rawan mengganggu pergerakan."
-    },
-    role: {
-      en: "Modeled the chassis in SolidCraft with dedicated sensor and controller mounts, then completed physical assembly and cable routing.",
-      id: "Membuat model sasis di SolidCraft lengkap dengan dudukan sensor serta modul kontrol, lalu mengerjakan perakitan fisik dan penataan kabel."
-    },
-    outcome: {
-      en: "Produced a rigid, balanced frame with clear wiring clearance and consistent wheel alignment.",
-      id: "Menghasilkan rangka kokoh dan seimbang dengan ruang kabel lega serta posisi roda yang sejajar."
-    },
-    tags: ["SolidCraft CAD", "Chassis Design", "Hardware Mounting", "Mechanical Assembly"],
-    gallery: [
-      {
-        src: "assets/line-follower-chassis.jpg",
-        caption: { en: "3D CAD chassis model (SolidCraft)", id: "Model 3D CAD sasis (SolidCraft)" },
-        full: true
-      }
-    ]
   }
 ];
 
 let currentLang = localStorage.getItem("portfolio-lang") || "en";
 let currentFilter = "all";
 let currentView = "home";
-let currentSlug = null;
+let selectedSlug = PROJECTS[0].slug;
 
 function applyLanguage(lang) {
   currentLang = lang === "id" ? "id" : "en";
@@ -342,10 +312,7 @@ function applyLanguage(lang) {
     opt.classList.toggle("is-active", opt.dataset.lang === currentLang);
   });
 
-  renderWorkGrid();
-  if (currentView === "detail" && currentSlug) {
-    renderProjectDetail(currentSlug);
-  }
+  renderWorkSplit();
   if (window.Workshop3D && typeof window.Workshop3D.setLanguage === "function") {
     window.Workshop3D.setLanguage(currentLang);
   }
@@ -360,60 +327,46 @@ function attachImgFallback(img, label) {
   });
 }
 
-function renderWorkGrid() {
-  const grid = document.getElementById("workGrid");
-  if (!grid) return;
+function renderWorkSplit() {
+  const indexEl = document.getElementById("workIndex");
+  const showcaseEl = document.getElementById("workShowcase");
+  if (!indexEl || !showcaseEl) return;
 
-  const list = PROJECTS.filter(
+  const filtered = PROJECTS.filter(
     (p) => currentFilter === "all" || p.category === currentFilter
   );
 
-  grid.innerHTML = "";
-  list.forEach((p) => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "work-card";
-    card.addEventListener("click", () => {
-      window.location.hash = `#/work/${p.slug}`;
-    });
-
-    card.innerHTML = `
-      <div class="work-card-media">
-        <img src="${p.cover}" alt="${p.title}" style="object-position: ${p.coverPos}" />
-      </div>
-      <div class="work-card-body">
-        <div class="work-card-meta">
-          <span class="mono-meta">${p.year}</span>
-          <span class="work-note ${p.highlight ? "" : "work-note-neutral"}">${p.note[currentLang]}</span>
-        </div>
-        <h2 class="work-card-title">${p.title}</h2>
-        <p class="work-card-summary">${p.summary[currentLang]}</p>
-        <div class="work-card-foot">
-          <span>${I18N[currentLang]["work.viewProject"]}</span>
-          <span aria-hidden="true">→</span>
-        </div>
-      </div>
-    `;
-
-    attachImgFallback(card.querySelector("img"), p.title);
-    grid.appendChild(card);
-  });
-}
-
-function renderProjectDetail(slug) {
-  const container = document.getElementById("detailContainer");
-  const project = PROJECTS.find((p) => p.slug === slug);
-  if (!container || !project) {
-    window.location.hash = "#/work";
-    return;
+  if (filtered.length > 0 && !filtered.some((p) => p.slug === selectedSlug)) {
+    selectedSlug = filtered[0].slug;
   }
 
+  indexEl.innerHTML = "";
+  filtered.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `work-index-item${p.slug === selectedSlug ? " is-active" : ""}`;
+    btn.innerHTML = `
+      <div class="work-index-top">
+        <span class="work-index-num">${p.index}</span>
+        <span class="work-note ${p.highlight ? "" : "work-note-neutral"}">${p.note[currentLang]}</span>
+      </div>
+      <span class="work-index-name">${p.title}</span>
+    `;
+    btn.addEventListener("click", () => {
+      if (selectedSlug === p.slug) return;
+      selectedSlug = p.slug;
+      renderWorkSplit();
+    });
+    indexEl.appendChild(btn);
+  });
+
+  const active = filtered.find((p) => p.slug === selectedSlug) || PROJECTS[0];
   const dict = I18N[currentLang];
-  const figmaHtml = project.figmaUrl
-    ? `<a class="text-link" href="${project.figmaUrl}" target="_blank" rel="noopener noreferrer">${dict["work.figma"]} ↗</a>`
+  const figmaHtml = active.figmaUrl
+    ? `<a class="text-link" href="${active.figmaUrl}" target="_blank" rel="noopener noreferrer">${dict["work.figma"]} ↗</a>`
     : "";
 
-  const galleryHtml = project.gallery
+  const galleryHtml = active.gallery
     .map(
       (g) => `
       <figure class="gallery-item${g.full ? " is-full" : ""}">
@@ -423,40 +376,38 @@ function renderProjectDetail(slug) {
     )
     .join("");
 
-  container.innerHTML = `
-    <a href="#/work" class="detail-back">← ${dict["work.back"]}</a>
+  showcaseEl.classList.remove("is-swapping");
+  void showcaseEl.offsetWidth;
+  showcaseEl.classList.add("is-swapping");
 
-    <header class="detail-head">
-      <div class="detail-meta-row">
-        <span class="mono-meta">${project.year}</span>
-        <span class="work-note ${project.highlight ? "" : "work-note-neutral"}">${project.note[currentLang]}</span>
-      </div>
-      <h1 class="detail-title">${project.title}</h1>
-      <p class="detail-lead">${project.lead[currentLang]}</p>
-    </header>
-
-    <div class="detail-cover">
-      <img src="${project.cover}" alt="${project.title}" style="object-position: ${project.coverPos}" />
+  showcaseEl.innerHTML = `
+    <div class="showcase-cover">
+      <img src="${active.cover}" alt="${active.title}" style="object-position: ${active.coverPos}" />
     </div>
+    <div class="showcase-head">
+      <h2 class="showcase-title">${active.title}</h2>
+      <span class="work-note ${active.highlight ? "" : "work-note-neutral"}">${active.note[currentLang]}</span>
+    </div>
+    <p class="showcase-lead">${active.lead[currentLang]}</p>
 
     <div class="detail-breakdown">
       <div>
-        <h2 class="detail-col-label">${dict["work.problem"]}</h2>
-        <p class="detail-col-text">${project.problem[currentLang]}</p>
+        <h3 class="detail-col-label">${dict["work.problem"]}</h3>
+        <p class="detail-col-text">${active.problem[currentLang]}</p>
       </div>
       <div>
-        <h2 class="detail-col-label">${dict["work.role"]}</h2>
-        <p class="detail-col-text">${project.role[currentLang]}</p>
+        <h3 class="detail-col-label">${dict["work.role"]}</h3>
+        <p class="detail-col-text">${active.role[currentLang]}</p>
       </div>
       <div>
-        <h2 class="detail-col-label">${dict["work.outcome"]}</h2>
-        <p class="detail-col-text">${project.outcome[currentLang]}</p>
+        <h3 class="detail-col-label">${dict["work.outcome"]}</h3>
+        <p class="detail-col-text">${active.outcome[currentLang]}</p>
       </div>
     </div>
 
     <div class="detail-tools-row">
       <ul class="detail-tags">
-        ${project.tags.map((t) => `<li>${t}</li>`).join("")}
+        ${active.tags.map((t) => `<li>${t}</li>`).join("")}
       </ul>
       ${figmaHtml}
     </div>
@@ -464,18 +415,24 @@ function renderProjectDetail(slug) {
     <div class="detail-gallery">${galleryHtml}</div>
   `;
 
-  container.querySelectorAll("img").forEach((img) => {
+  showcaseEl.querySelectorAll("img").forEach((img) => {
     attachImgFallback(img, img.alt);
   });
 }
 
-function showView(viewName, slug = null) {
-  currentView = viewName;
-  currentSlug = slug;
+function updateHeaderForView(viewName) {
+  const header = document.getElementById("siteHeader");
+  const brand = document.getElementById("headerBrand");
+  const backBtn = document.getElementById("backRoomBtn");
+  const isHome = viewName === "home";
+  if (header) header.classList.toggle("is-home", isHome);
+  if (brand) brand.hidden = !isHome;
+  if (backBtn) backBtn.hidden = isHome;
+}
 
-  if (viewName === "detail" && slug) {
-    renderProjectDetail(slug);
-  }
+function showView(viewName) {
+  currentView = viewName;
+  updateHeaderForView(viewName);
 
   document.querySelectorAll(".view").forEach((el) => {
     const match = el.dataset.view === viewName;
@@ -487,13 +444,7 @@ function showView(viewName, slug = null) {
     }
   });
 
-  const navKey = viewName === "detail" ? "work" : viewName;
-  document.querySelectorAll(".nav-links a").forEach((a) => {
-    a.classList.toggle("is-active", a.dataset.nav === navKey);
-  });
-
   window.scrollTo({ top: 0, behavior: "instant" });
-  closeMobileMenu();
 
   if (window.Workshop3D) {
     if (viewName === "home") {
@@ -505,15 +456,36 @@ function showView(viewName, slug = null) {
   }
 }
 
+window.triggerPortfolioWipe = function (callback) {
+  const wipe = document.getElementById("viewWipe");
+  if (!wipe) {
+    callback();
+    return;
+  }
+  wipe.classList.add("is-active");
+  setTimeout(() => {
+    callback();
+    setTimeout(() => wipe.classList.remove("is-active"), 180);
+  }, 240);
+};
+
 function parseRoute() {
   const hash = window.location.hash || "#/home";
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
 
   if (parts.length === 0 || parts[0] === "home") {
     showView("home");
-  } else if (parts[0] === "work" && parts[1]) {
-    showView("detail", parts[1]);
   } else if (parts[0] === "work") {
+    if (parts[1] && PROJECTS.some((p) => p.slug === parts[1])) {
+      selectedSlug = parts[1];
+      currentFilter = "all";
+      document.querySelectorAll(".filter-link").forEach((b) => {
+        const active = b.dataset.filter === "all";
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+    }
+    renderWorkSplit();
     showView("work");
   } else if (parts[0] === "background") {
     showView("background");
@@ -521,15 +493,6 @@ function parseRoute() {
     showView("contact");
   } else {
     showView("home");
-  }
-}
-
-function closeMobileMenu() {
-  const nav = document.getElementById("navLinks");
-  const btn = document.getElementById("menuToggle");
-  if (nav && btn) {
-    nav.classList.remove("is-open");
-    btn.setAttribute("aria-expanded", "false");
   }
 }
 
@@ -628,13 +591,6 @@ document.addEventListener("DOMContentLoaded", () => {
     applyLanguage(currentLang === "en" ? "id" : "en");
   });
 
-  const menuBtn = document.getElementById("menuToggle");
-  const navLinks = document.getElementById("navLinks");
-  menuBtn.addEventListener("click", () => {
-    const open = navLinks.classList.toggle("is-open");
-    menuBtn.setAttribute("aria-expanded", String(open));
-  });
-
   document.querySelectorAll(".filter-link").forEach((btn) => {
     btn.addEventListener("click", () => {
       currentFilter = btn.dataset.filter;
@@ -643,7 +599,7 @@ document.addEventListener("DOMContentLoaded", () => {
         b.classList.toggle("is-active", active);
         b.setAttribute("aria-selected", String(active));
       });
-      renderWorkGrid();
+      renderWorkSplit();
     });
   });
 

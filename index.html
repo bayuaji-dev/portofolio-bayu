@@ -6,7 +6,7 @@
   <title>Bayu Aji Wahyu Utomo — Mechatronics &amp; AI</title>
   <meta
     name="description"
-    content="Portfolio of Bayu Aji Wahyu Utomo — Mechatronics and Artificial Intelligence student at Universitas Pendidikan Indonesia, Purwakarta."
+    content="Interactive 3D workshop portfolio of Bayu Aji Wahyu Utomo — Mechatronics and Artificial Intelligence student at Universitas Pendidikan Indonesia, Purwakarta."
   />
   <meta name="theme-color" content="#0F0F0E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,6 +27,9 @@
 </head>
 <body>
   <a class="skip-link" href="#appMain" data-i18n="a11y.skip">Skip to content</a>
+
+  <!-- Brief dark architectural transition wipe -->
+  <div class="view-wipe" id="viewWipe" aria-hidden="true"></div>
 
   <!-- Signature Architectural Opening Screen (once per session) -->
   <div class="opening" id="openingScreen" role="dialog" aria-modal="true" aria-label="Welcome" hidden>
@@ -57,37 +60,23 @@
     </div>
   </div>
 
-  <!-- Minimal Persistent Top Navigation -->
-  <header class="site-header">
+  <!-- Minimal Adaptive Top Chrome -->
+  <header class="site-header is-home" id="siteHeader">
     <div class="shell header-inner">
-      <a href="#/home" class="brand" aria-label="Bayu Aji Wahyu Utomo home">
+      <a href="#/home" class="brand" id="headerBrand" aria-label="Bayu Aji Wahyu Utomo home">
         <span>Bayu Aji</span>
       </a>
 
-      <nav class="nav-links" id="navLinks" aria-label="Primary">
-        <a href="#/home" data-nav="home" data-i18n="nav.home">Home</a>
-        <a href="#/work" data-nav="work" data-i18n="nav.work">Work</a>
-        <a href="#/background" data-nav="background" data-i18n="nav.background">Background</a>
-        <a href="#/contact" data-nav="contact" data-i18n="nav.contact">Contact</a>
-      </nav>
+      <a href="#/home" class="back-room-btn" id="backRoomBtn" hidden>
+        <span aria-hidden="true">←</span>
+        <span data-i18n="nav.backRoom">Back to Room</span>
+      </a>
 
       <div class="header-actions">
         <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">
           <span class="lang-opt is-active" data-lang="en">EN</span>
           <span class="lang-sep">/</span>
           <span class="lang-opt" data-lang="id">ID</span>
-        </button>
-
-        <button
-          type="button"
-          class="menu-toggle"
-          id="menuToggle"
-          aria-label="Toggle menu"
-          aria-expanded="false"
-          aria-controls="navLinks"
-        >
-          <span></span>
-          <span></span>
         </button>
       </div>
     </div>
@@ -106,7 +95,7 @@
           <h1 class="home-title">
             Bayu Aji <em class="serif-accent">Wahyu Utomo</em>
           </h1>
-          <p class="home-hint mono-meta" data-i18n="home.hint">Drag to look around · Click an object to open</p>
+          <p class="home-hint mono-meta" data-i18n="home.hint">Drag to look around · Click a station to open</p>
         </div>
       </div>
 
@@ -122,25 +111,21 @@
             Building industrial control systems, embedded hardware, and practical IoT devices from wiring to firmware.
           </p>
           <div class="home-actions">
-            <a href="#/work" class="btn-primary">
-              <span data-i18n="home.cta">Explore Work</span>
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </a>
-            <a href="#/contact" class="text-link" data-i18n="home.contact">Get in touch</a>
+            <a href="#/work" class="btn-primary" data-i18n="home.cta">Projects</a>
+            <a href="#/background" class="text-link" data-i18n="nav.background">Background</a>
+            <a href="#/contact" class="text-link" data-i18n="nav.contact">Contact</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 2: WORK (GALLERY) -->
+    <!-- VIEW 2: UNIFIED PROJECTS SHOWCASE (Editorial Split-Screen) -->
     <section class="view view-work" id="view-work" data-view="work" hidden>
       <div class="shell view-pad">
         <div class="view-head">
           <div>
             <h1 class="view-title" data-i18n="work.title">Selected Work</h1>
-            <p class="view-sub" data-i18n="work.sub">Hardware, embedded systems, and product design projects.</p>
+            <p class="view-sub" data-i18n="work.sub">4 builds across robotics, embedded IoT, and product design.</p>
           </div>
 
           <div class="filter-links" role="tablist" aria-label="Filter projects">
@@ -151,29 +136,28 @@
           </div>
         </div>
 
-        <div class="work-grid" id="workGrid"></div>
+        <div class="work-split">
+          <div class="work-index" id="workIndex" role="list"></div>
+          <article class="work-showcase" id="workShowcase"></article>
+        </div>
       </div>
     </section>
 
-    <!-- VIEW 3: PROJECT DETAIL -->
-    <section class="view view-detail" id="view-detail" data-view="detail" hidden>
-      <div class="shell view-pad" id="detailContainer"></div>
-    </section>
-
-    <!-- VIEW 4: BACKGROUND -->
+    <!-- VIEW 3: BACKGROUND (Editorial Dossier View) -->
     <section class="view view-background" id="view-background" data-view="background" hidden>
       <div class="shell view-pad">
-        <div class="view-head view-head-compact">
-          <div>
-            <h1 class="view-title" data-i18n="bg.title">Background</h1>
-            <p class="view-sub" data-i18n="bg.sub">Experience, campus leadership, technical skills, and education.</p>
-          </div>
-          <div class="profile-inline">
+        <div class="dossier-hero">
+          <div class="dossier-identity">
             <img src="assets/profile.jfif" alt="Bayu Aji Wahyu Utomo" class="profile-thumb" id="profileThumb" />
             <div>
-              <p class="profile-name">Bayu Aji Wahyu Utomo</p>
-              <p class="mono-meta" data-i18n="bg.campus">UPI Purwakarta · GPA 3.75 / 4.00</p>
+              <h1 class="view-title" data-i18n="bg.title">Background</h1>
+              <p class="view-sub" data-i18n="bg.sub">Industrial internship, leadership, technical skills, and education.</p>
             </div>
+          </div>
+
+          <div class="gpa-callout">
+            <span class="mono-meta" data-i18n="bg.gpaLabel">Mechatronics &amp; AI · UPI</span>
+            <p class="gpa-number">3.75<span class="gpa-scale"> / 4.00</span></p>
           </div>
         </div>
 
@@ -240,7 +224,6 @@
                 <span class="mono-meta" data-i18n="bg.upiDate">2024 – Present</span>
               </div>
               <p class="entry-role" data-i18n="bg.upiDegree">B.Eng., Mechatronics &amp; Artificial Intelligence — Purwakarta Campus</p>
-              <p class="mono-meta entry-meta">GPA 3.75 / 4.00</p>
             </div>
 
             <div class="entry">
@@ -255,7 +238,7 @@
       </div>
     </section>
 
-    <!-- VIEW 5: CONTACT -->
+    <!-- VIEW 4: CONTACT (Closing Studio Card View) -->
     <section class="view view-contact" id="view-contact" data-view="contact" hidden>
       <div class="shell contact-layout">
         <div class="contact-main">
@@ -263,52 +246,37 @@
           <h1 class="contact-title" data-i18n="contact.title">
             Let&apos;s build something <em class="serif-accent">reliable.</em>
           </h1>
-          <p class="contact-sub" data-i18n="contact.sub">
-            Available for automation, instrumentation, and embedded systems collaborations or internship opportunities.
-          </p>
 
-          <div class="contact-rows">
-            <div class="contact-row">
-              <span class="mono-meta contact-label" data-i18n="contact.emailLabel">Email</span>
-              <div class="contact-value-wrap">
-                <a class="contact-value" href="mailto:bayuajiwahyuutama@gmail.com">bayuajiwahyuutama@gmail.com</a>
-                <button type="button" class="copy-btn" id="copyEmailBtn" data-i18n="contact.copy">Copy</button>
-              </div>
-            </div>
+          <button type="button" class="contact-email-display" id="copyEmailBtn">
+            <span class="contact-email-text">bayuajiwahyuutama@gmail.com</span>
+            <span class="mono-meta contact-copy-hint" data-i18n="contact.copy">Click to copy</span>
+          </button>
 
-            <div class="contact-row">
-              <span class="mono-meta contact-label">LinkedIn</span>
-              <a
-                class="contact-value contact-link"
-                href="https://www.linkedin.com/in/bayu-aji-wahyu-utama-43b79b329"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span data-i18n="contact.linkedinText">LinkedIn Profile</span>
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17L17 7M9 7h8v8" />
-                </svg>
-              </a>
-            </div>
+          <div class="contact-links-row">
+            <a
+              class="contact-pill"
+              href="https://www.linkedin.com/in/bayu-aji-wahyu-utama-43b79b329"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>LinkedIn</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8" />
+              </svg>
+            </a>
 
-            <div class="contact-row">
-              <span class="mono-meta contact-label" data-i18n="contact.phoneLabel">Phone</span>
-              <a class="contact-value mono-val" href="tel:0821359962101">0821-35996-2101</a>
-            </div>
+            <a class="contact-pill mono-val" href="tel:0821359962101">0821-35996-2101</a>
 
-            <div class="contact-row">
-              <span class="mono-meta contact-label" data-i18n="contact.cvLabel">Resume</span>
-              <a
-                class="contact-value contact-link"
-                href="assets/CV_Bayu_Aji_Wahyu_Utomo.pdf"
-                download="CV_Bayu_Aji_Wahyu_Utomo.pdf"
-              >
-                <span data-i18n="contact.cvText">Download CV (PDF)</span>
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 4v12M7 11l5 5 5-5M5 20h14" />
-                </svg>
-              </a>
-            </div>
+            <a
+              class="contact-pill contact-pill-accent"
+              href="assets/CV_Bayu_Aji_Wahyu_Utomo.pdf"
+              download="CV_Bayu_Aji_Wahyu_Utomo.pdf"
+            >
+              <span data-i18n="contact.cvText">Download CV (PDF)</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4v12M7 11l5 5 5-5M5 20h14" />
+              </svg>
+            </a>
           </div>
         </div>
 
