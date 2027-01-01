@@ -907,16 +907,85 @@ function initWorkshop() {
   const armR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.76), leatherMat);
   armR.position.set(0.42, 0.56, 0);
   nook.add(armSeat, armBack, armL, armR);
+  // 4 sturdy tapered walnut legs + brass feet grounded flush on floor (y = 0)
+  [[-0.36, 0.165, -0.3], [0.36, 0.165, -0.3], [-0.36, 0.165, 0.3], [0.36, 0.165, 0.3]].forEach(([lx, ly, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.022, 0.33, 12), walnutMat);
+    leg.position.set(lx, ly, lz);
+    leg.castShadow = true;
+    nook.add(leg);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.022, 0.03, 10), brassMat);
+    foot.position.set(lx, 0.015, lz);
+    nook.add(foot);
+    addContactShadow(nook, lx, 0.004, lz, 0.18, 0.18, 0.55);
+  });
+  addContactShadow(nook, 0, 0.003, 0, 1.15, 0.98, 0.5);
   // Small round walnut side table + stacked hardcovers
   const stTop = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 24), walnutMat);
   stTop.position.set(0.82, 0.56, 0.1);
   const stLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.54, 12), ironMat);
   stLeg.position.set(0.82, 0.27, 0.1);
+  const stBase = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.03, 20), brassMat);
+  stBase.position.set(0.82, 0.015, 0.1);
+  addContactShadow(nook, 0.82, 0.004, 0.1, 0.55, 0.55, 0.55);
+  nook.add(stBase);
   const stBook = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.22), new THREE.MeshStandardMaterial({ color: 0x4a2426, roughness: 0.85 }));
   stBook.position.set(0.82, 0.605, 0.1);
   stBook.rotation.y = 0.2;
   nook.add(stTop, stLeg, stBook);
   scene.add(nook);
+
+  // Astronomy Accessory 1: Floor-standing Celestial Globe (near reading nook)
+  const globeGroup = new THREE.Group();
+  globeGroup.position.set(-2.35, 0, 3.65);
+  const gBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.06, 20), walnutMat);
+  gBase.position.y = 0.03;
+  const gPost = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.84, 12), walnutMat);
+  gPost.position.y = 0.45;
+  const gMeridian = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.016, 10, 36), brassMat);
+  gMeridian.position.y = 1.18;
+  gMeridian.rotation.y = 0.6;
+  const gHorizon = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.014, 10, 36), brassMat);
+  gHorizon.position.y = 1.18;
+  gHorizon.rotation.x = Math.PI / 2;
+  const gSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(0.29, 28, 20),
+    new THREE.MeshStandardMaterial({ color: 0x1c2b3a, roughness: 0.38, metalness: 0.25 })
+  );
+  gSphere.position.y = 1.18;
+  gSphere.rotation.z = 0.41;
+  const gRing = new THREE.Mesh(new THREE.TorusGeometry(0.295, 0.008, 8, 36), brassMat);
+  gRing.position.y = 1.18;
+  gRing.rotation.set(Math.PI / 2 + 0.41, 0, 0.41);
+  globeGroup.add(gBase, gPost, gMeridian, gHorizon, gSphere, gRing);
+  addContactShadow(globeGroup, 0, 0.004, 0, 0.72, 0.72, 0.6);
+  scene.add(globeGroup);
+
+  // Astronomy Accessory 2: Vintage Brass Orrery Pedestal (right-rear side)
+  const orreryGroup = new THREE.Group();
+  orreryGroup.position.set(2.85, 0, 2.75);
+  const oBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.06, 20), walnutMat);
+  oBase.position.y = 0.03;
+  const oPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.075, 0.92, 14), walnutMat);
+  oPedestal.position.y = 0.5;
+  const oTop = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.05, 20), brassMat);
+  oTop.position.y = 0.97;
+  const oSun = new THREE.Mesh(
+    new THREE.SphereGeometry(0.065, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0xffd088, emissive: 0xe39b53, emissiveIntensity: 1.8, toneMapped: false })
+  );
+  oSun.position.y = 1.18;
+  [0.14, 0.22, 0.3].forEach((r, idx) => {
+    const orbit = new THREE.Mesh(new THREE.TorusGeometry(r, 0.006, 8, 32), brassMat);
+    orbit.rotation.x = Math.PI / 2;
+    orbit.position.y = 1.18;
+    const planet = new THREE.Mesh(new THREE.SphereGeometry(0.022 + idx * 0.005, 12, 12), idx === 1 ? metalLightMat : brassMat);
+    const a = idx * 2.1 + 0.4;
+    planet.position.set(Math.cos(a) * r, 1.18, Math.sin(a) * r);
+    orreryGroup.add(orbit, planet);
+  });
+  orreryGroup.add(oBase, oPedestal, oTop, oSun);
+  addContactShadow(orreryGroup, 0, 0.004, 0, 0.68, 0.68, 0.6);
+  scene.add(orreryGroup);
 
   // =================================================================
   // 5. True Curved Arc Bookshelves (ExtrudeGeometry + Polar InstancedMesh)
@@ -971,20 +1040,20 @@ function initWorkshop() {
     }
 
     // Polar InstancedMesh books (step angle by inner radius so zero clipping)
-    const maxBooks = 260;
+    const maxBooks = 520;
     const booksInst = new THREE.InstancedMesh(bookGeo, bookMat, maxBooks);
     const dummy = new THREE.Object3D();
     const color = new THREE.Color();
-    const dTheta = 0.072 / SHELF_INNER_R;
+    const dTheta = 0.062 / SHELF_INNER_R;
     let idx = 0;
 
     shelfHeights.slice(0, -1).forEach((sy, sIdx) => {
       for (let b = 0; b < divAngles.length - 1; b++) {
         if (leaveAlcove && sIdx === 2 && b === 1) continue;
-        const a0 = divAngles[b] + 0.025;
-        const a1 = divAngles[b + 1] - 0.025;
+        const a0 = divAngles[b] + 0.022;
+        const a1 = divAngles[b + 1] - 0.022;
         for (let a = a0; a < a1 && idx < maxBooks; a += dTheta) {
-          if (Math.random() < 0.08) continue;
+          if (Math.random() < 0.04) continue;
           const hScale = 0.78 + Math.random() * 0.36;
           const r = SHELF_INNER_R + 0.22 + (Math.random() - 0.5) * 0.04;
           dummy.position.set(Math.cos(a) * r, sy + 0.055 + (0.42 * hScale) / 2, -Math.sin(a) * r);
