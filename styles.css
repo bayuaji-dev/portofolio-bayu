@@ -1886,3 +1886,14 @@ body:has(.overlay-scrim.is-open) .guide-beacons,
 body:has(.board-back-btn:not([hidden])) .guide-beacons {
   opacity: 0 !important;
 }
+
+/* Opening Scene 1 Kicker */
+.opening-kicker {
+  margin: 0 0 0.45rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #C88A4B;
+}

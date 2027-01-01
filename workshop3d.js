@@ -820,11 +820,28 @@ function initWorkshop() {
   const winGroup = new THREE.Group();
   winGroup.position.set(0, 0.85, -ROOM_RADIUS + 0.24);
 
+  // True arched shape matching the iron arch frame so no square sky leaks past the wall
+  const archShape = new THREE.Shape();
+  archShape.moveTo(-1.56, 0);
+  archShape.lineTo(1.56, 0);
+  archShape.lineTo(1.56, 2.48);
+  archShape.absarc(0, 2.48, 1.56, 0, Math.PI, false);
+  archShape.closePath();
+  const archGeo = new THREE.ShapeGeometry(archShape, 32);
+  // Normalize UVs across [-1.56, 1.56] x [0, 4.04]
+  const uvAttr = archGeo.attributes.uv;
+  for (let i = 0; i < uvAttr.count; i++) {
+    const px = archGeo.attributes.position.getX(i);
+    const py = archGeo.attributes.position.getY(i);
+    uvAttr.setXY(i, (px + 1.56) / 3.12, py / 4.04);
+  }
+  uvAttr.needsUpdate = true;
+
   const skyBacking = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.2, 4.15),
+    archGeo,
     new THREE.MeshBasicMaterial({ map: makeNightSkyTexture(maxAniso), fog: false })
   );
-  skyBacking.position.set(0, 2.05, 0.02);
+  skyBacking.position.set(0, 0, 0.02);
   winGroup.add(skyBacking);
 
   // Shader 1: Gentle twinkling starfield behind window mullions
