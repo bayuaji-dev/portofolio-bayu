@@ -682,6 +682,7 @@ function initOpening() {
   const dismiss = () => {
     if (closed) return;
     closed = true;
+    clearTimeout(autoTimer);
     cancelAnimationFrame(parallaxRaf);
     window.removeEventListener("mousemove", onMove);
     if (enterBtn) enterBtn.style.transform = "";
@@ -697,12 +698,9 @@ function initOpening() {
     setTimeout(() => screen.remove(), 900);
   };
 
-  if (enterBtn) {
-    enterBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      dismiss();
-    });
-  }
+  // Auto-enter smoothly once calibration finishes (still click/key skippable)
+  const autoTimer = setTimeout(dismiss, 1550);
+  screen.addEventListener("click", dismiss);
 
   window.addEventListener(
     "keydown",
