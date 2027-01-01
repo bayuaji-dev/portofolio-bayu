@@ -723,8 +723,8 @@ function initWorkshop() {
   const LOGO_CONFIG = {
     upi: { src: "assets/logos/upi.png", mono: "UPI" },
     smk: { src: "assets/logos/smk-leonardo.png", mono: "SL" },
-    hima: { src: "assets/logos/himatronika.png", mono: "HM" },
-    bem: { src: "assets/logos/bem-rema.png", mono: "BR" },
+    hima: { src: "assets/logos/himatronika.jpg", mono: "HM" },
+    bem: { src: "assets/logos/bem-rema.jpg", mono: "BR" },
     metastro: { src: "assets/logos/metastro.png", mono: "MT" },
     plkm: { src: "assets/logos/plkm.png", mono: "PLKM" }
   };

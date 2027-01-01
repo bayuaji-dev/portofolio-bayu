@@ -828,8 +828,8 @@ function closeDossierOrHome() {
 const LOGO_ASSETS = {
   upi: "assets/logos/upi.png",
   smk: "assets/logos/smk-leonardo.png",
-  hima: "assets/logos/himatronika.png",
-  bem: "assets/logos/bem-rema.png",
+  hima: "assets/logos/himatronika.jpg",
+  bem: "assets/logos/bem-rema.jpg",
   metastro: "assets/logos/metastro.png",
   plkm: "assets/logos/plkm.png"
 };
