@@ -669,6 +669,7 @@ function initOpening() {
   const dismiss = () => {
     if (closed) return;
     closed = true;
+    clearTimeout(autoTimer);
     cancelAnimationFrame(tiltRaf);
     window.removeEventListener("mousemove", onMove);
     if (orb) orb.style.transform = "";
@@ -688,18 +689,15 @@ function initOpening() {
     setTimeout(() => screen.remove(), 950);
   };
 
-  if (orb) {
-    orb.addEventListener("click", dismiss);
-  }
+  // Auto-enter after 2 seconds, or immediately on any click / key press
+  const autoTimer = setTimeout(dismiss, 2000);
+  screen.addEventListener("click", dismiss);
 
   window.addEventListener(
     "keydown",
-    (e) => {
+    () => {
       if (closed) return;
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        dismiss();
-      }
+      dismiss();
     },
     { once: true }
   );
