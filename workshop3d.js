@@ -714,85 +714,271 @@ function initWorkshop() {
   topLed.position.set(0, 0.745, 0.065);
   board.add(topLed);
 
-  // 6 Raised 3D Pinned Paper Cards
-  const cardLayout = [
-    { key: "header", x: -0.78, y: 0.34, w: 0.76, h: 0.52, rot: -0.032, pinColor: COLORS.brass },
-    { key: "edu", x: 0.0, y: 0.35, w: 0.74, h: 0.52, rot: 0.018, pinColor: COLORS.terracotta },
-    { key: "intern", x: 0.78, y: 0.33, w: 0.76, h: 0.52, rot: -0.024, pinColor: COLORS.brass },
-    { key: "lead", x: -0.78, y: -0.31, w: 0.76, h: 0.52, rot: 0.028, pinColor: COLORS.graphite },
-    { key: "skills", x: 0.0, y: -0.32, w: 0.74, h: 0.52, rot: -0.016, pinColor: COLORS.brass },
-    { key: "goals", x: 0.78, y: -0.31, w: 0.72, h: 0.5, rot: 0.036, pinColor: COLORS.terracotta, sticky: true }
-  ];
+  // ONE Single Creative Editorial Dossier Sheet (centered, -1° tilt)
+  const SHEET_W = 2.32;
+  const SHEET_H = 1.3;
+  const portraitImg = new Image();
+  portraitImg.crossOrigin = "anonymous";
+  let portraitLoaded = false;
 
-  const cardMaterials = {};
-  cardLayout.forEach((spec) => {
-    const cg = new THREE.Group();
-    cg.position.set(spec.x, spec.y, 0.06);
-    cg.rotation.z = spec.rot;
+  function drawEditorialDossierCanvas(lang) {
+    const c = document.createElement("canvas");
+    c.width = 1280;
+    c.height = 716;
+    const ctx = c.getContext("2d");
+    const isId = lang === "id";
 
-    const tex = drawCardCanvas(CARD_CONTENT[activeLang][spec.key], {
-      bg: spec.sticky ? "#d4a974" : "#f3efe6",
-      sticky: spec.sticky
-    }, maxAniso);
-    const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.96, metalness: 0.0 });
-    cardMaterials[spec.key] = { mat: faceMat, sticky: spec.sticky };
+    // Archival ivory paper base
+    ctx.fillStyle = "#EFEAE0";
+    ctx.fillRect(0, 0, c.width, c.height);
 
-    const cardMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(spec.w, spec.h, 0.014),
-      [
-        new THREE.MeshStandardMaterial({ color: spec.sticky ? 0xc09560 : 0xdcd6c8, roughness: 0.95 }),
-        new THREE.MeshStandardMaterial({ color: spec.sticky ? 0xc09560 : 0xdcd6c8, roughness: 0.95 }),
-        new THREE.MeshStandardMaterial({ color: spec.sticky ? 0xc09560 : 0xdcd6c8, roughness: 0.95 }),
-        new THREE.MeshStandardMaterial({ color: spec.sticky ? 0xc09560 : 0xdcd6c8, roughness: 0.95 }),
-        faceMat,
-        new THREE.MeshStandardMaterial({ color: spec.sticky ? 0xc09560 : 0xdcd6c8, roughness: 0.95 })
-      ]
-    );
-    cardMesh.userData.keepSharedMat = true;
-    cardMesh.userData.pinCard = cg;
-    cg.add(cardMesh);
-
-    // 3D Pushpin
-    const pin = new THREE.Mesh(
-      new THREE.SphereGeometry(0.022, 12, 12),
-      new THREE.MeshStandardMaterial({ color: spec.pinColor, roughness: 0.35, metalness: spec.pinColor === COLORS.brass ? 0.8 : 0.2 })
-    );
-    pin.position.set(0, spec.h / 2 - 0.045, 0.022);
-    cg.add(pin);
-
-    // Subtle masking tape strip on 2 cards
-    if (spec.key === "header" || spec.key === "goals") {
-      const tape = new THREE.Mesh(
-        new THREE.BoxGeometry(0.16, 0.045, 0.004),
-        new THREE.MeshStandardMaterial({ color: 0xe6ddc8, transparent: true, opacity: 0.58, roughness: 0.9 })
-      );
-      tape.position.set(-spec.w / 2 + 0.1, spec.h / 2 - 0.02, 0.012);
-      tape.rotation.z = 0.45;
-      cg.add(tape);
+    // Ultra-subtle drafting grid
+    ctx.strokeStyle = "rgba(23, 22, 20, 0.045)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= c.width; x += 32) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, c.height);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= c.height; y += 32) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(c.width, y);
+      ctx.stroke();
     }
 
-    cg.userData.zoomPos = new THREE.Vector3(0.25 + spec.x, 2.52 + spec.y, -1.52 + 1.05);
-    cg.userData.zoomTarget = new THREE.Vector3(0.25 + spec.x, 2.52 + spec.y, -1.52);
-    pinCardGroups.push(cg);
-    board.add(cg);
+    // Outer hairline margin
+    ctx.strokeStyle = "rgba(23, 22, 20, 0.16)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(32, 30, c.width - 64, c.height - 60);
+
+    // Top masthead band
+    ctx.fillStyle = "#171614";
+    ctx.font = "700 44px 'DM Sans', sans-serif";
+    ctx.fillText("BAYU AJI WAHYU UTOMO", 64, 98);
+
+    ctx.fillStyle = "#5C5852";
+    ctx.font = "500 20px 'IBM Plex Mono', monospace";
+    ctx.fillText(isId ? "MEKATRONIKA & AI  ·  DOSSIER" : "MECHATRONICS & AI  ·  DOSSIER", 64, 134);
+
+    // GPA callout box
+    ctx.strokeStyle = "#C88A4B";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(868, 56, 210, 82);
+    ctx.fillStyle = "#C88A4B";
+    ctx.font = "600 16px 'IBM Plex Mono', monospace";
+    ctx.fillText("UPI '24", 888, 86);
+    ctx.fillStyle = "#171614";
+    ctx.font = "700 32px 'DM Sans', sans-serif";
+    ctx.fillText("GPA 3.75", 888, 124);
+
+    // Square portrait (top-right) with BA monogram fallback
+    const px = 1104;
+    const py = 54;
+    const ps = 108;
+    ctx.fillStyle = "#171614";
+    ctx.fillRect(px, py, ps, ps);
+    if (portraitLoaded && portraitImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(px, py, ps, ps);
+      ctx.clip();
+      ctx.filter = "grayscale(100%) contrast(1.06)";
+      const ratio = portraitImg.naturalWidth / portraitImg.naturalHeight;
+      let dw = ps;
+      let dh = ps;
+      if (ratio > 1) dw = ps * ratio;
+      else dh = ps / ratio;
+      ctx.drawImage(portraitImg, px - (dw - ps) / 2, py - (dh - ps) / 2, dw, dh);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#EFEAE0";
+      ctx.font = "700 38px 'DM Sans', sans-serif";
+      ctx.fillText("BA", px + 30, py + 68);
+    }
+
+    // Divider under masthead
+    ctx.fillStyle = "#171614";
+    ctx.fillRect(64, 174, c.width - 128, 2);
+
+    // LEFT COLUMN (~38%): Vertical Timeline Rail
+    const railX = 88;
+    ctx.strokeStyle = "rgba(23, 22, 20, 0.25)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(railX, 240);
+    ctx.lineTo(railX, 588);
+    ctx.stroke();
+
+    ctx.fillStyle = "#C88A4B";
+    ctx.font = "600 16px 'IBM Plex Mono', monospace";
+    ctx.fillText(isId ? "LINIMASA" : "TIMELINE", 64, 214);
+
+    const timeline = isId
+      ? [
+          ["2021–24", "SMK LEONARDO", "Klaten"],
+          ["2023", "PT Liftech Abdi Perkasa", "Magang Helper & Inventaris"],
+          ["2024–Skrg", "UPI Purwakarta", "Mekatronika & AI · IPK 3.75"],
+          ["2026", "HIMATRONIKA-AI & BEM", "Kadep PSDO · Staf PSDM"]
+        ]
+      : [
+          ["2021–24", "SMK LEONARDO", "Vocational High School"],
+          ["2023", "PT Liftech Abdi Perkasa", "Engineering & Inventory Intern"],
+          ["2024–Now", "UPI Purwakarta", "Mechatronics & AI · GPA 3.75"],
+          ["2026", "HIMATRONIKA-AI & BEM", "Head of HRD · PSDM Staff"]
+        ];
+
+    timeline.forEach(([yr, title, sub], i) => {
+      const y = 256 + i * 102;
+      ctx.fillStyle = "#C88A4B";
+      ctx.beginPath();
+      ctx.arc(railX, y - 6, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#5C5852";
+      ctx.font = "500 15px 'IBM Plex Mono', monospace";
+      ctx.fillText(yr, railX + 26, y - 10);
+
+      ctx.fillStyle = "#171614";
+      ctx.font = "700 22px 'DM Sans', sans-serif";
+      ctx.fillText(title, railX + 26, y + 18);
+
+      ctx.fillStyle = "#5C5852";
+      ctx.font = "400 17px 'DM Sans', sans-serif";
+      ctx.fillText(sub, railX + 26, y + 42);
+    });
+
+    // Vertical divider separating columns
+    ctx.fillStyle = "rgba(23, 22, 20, 0.14)";
+    ctx.fillRect(500, 200, 1.5, 420);
+
+    // RIGHT COLUMN (~62%): Summary, 3-Group Skills Matrix & 2027 Focus
+    const rx = 538;
+    ctx.fillStyle = "#C88A4B";
+    ctx.font = "600 16px 'IBM Plex Mono', monospace";
+    ctx.fillText(isId ? "RINGKASAN" : "SUMMARY", rx, 214);
+
+    ctx.fillStyle = "#2A2825";
+    ctx.font = "400 22px 'DM Sans', sans-serif";
+    if (isId) {
+      ctx.fillText("Mahasiswa Mekatronika & AI dengan pengalaman magang", rx, 250);
+      ctx.fillText("wiring listrik, preventive maintenance, dan inventaris.", rx, 280);
+    } else {
+      ctx.fillText("Mechatronics & AI student with industrial internship", rx, 250);
+      ctx.fillText("experience in wiring, maintenance, and inventory ops.", rx, 280);
+    }
+
+    // 3-Group Technical Skills Matrix
+    ctx.fillStyle = "#C88A4B";
+    ctx.font = "600 16px 'IBM Plex Mono', monospace";
+    ctx.fillText(isId ? "KEAHLIAN TEKNIS" : "TECHNICAL SKILLS", rx, 344);
+
+    const groups = [
+      [isId ? "Otomasi & Kontrol" : "Automation & Control", "PLC · Wiring · Sensors & Actuators"],
+      [isId ? "Perawatan & Ops" : "Maintenance & Ops", "PM · K3 Safety · Troubleshooting · Inventory"],
+      ["Embedded & CAD", "Arduino · ESP32 · Fusion 360 · SolidWorks"]
+    ];
+    groups.forEach(([label, items], i) => {
+      const gy = 382 + i * 58;
+      ctx.fillStyle = "rgba(23, 22, 20, 0.12)";
+      ctx.fillRect(rx, gy - 24, 676, 1);
+      ctx.fillStyle = "#171614";
+      ctx.font = "700 19px 'DM Sans', sans-serif";
+      ctx.fillText(label, rx, gy + 4);
+      ctx.fillStyle = "#5C5852";
+      ctx.font = "400 18px 'DM Sans', sans-serif";
+      ctx.fillText(items, rx + 230, gy + 4);
+    });
+
+    // Warm Amber 2027 Focus Highlight Strip
+    ctx.fillStyle = "rgba(200, 138, 75, 0.18)";
+    ctx.fillRect(rx, 540, 676, 74);
+    ctx.fillStyle = "#C88A4B";
+    ctx.fillRect(rx, 540, 5, 74);
+    ctx.font = "600 15px 'IBM Plex Mono', monospace";
+    ctx.fillText(isId ? "FOKUS 2027" : "2027 FOCUS", rx + 20, 568);
+    ctx.fillStyle = "#171614";
+    ctx.font = "600 20px 'DM Sans', sans-serif";
+    ctx.fillText("Industrial Automation · Instrumentation · Embedded IoT · Control", rx + 20, 598);
+
+    // Bottom Registration Strip
+    ctx.fillStyle = "rgba(23, 22, 20, 0.14)";
+    ctx.fillRect(64, 636, c.width - 128, 1.5);
+    ctx.fillStyle = "#5C5852";
+    ctx.font = "500 16px 'IBM Plex Mono', monospace";
+    ctx.fillText("Klaten / Purwakarta", 64, 668);
+    ctx.fillStyle = "#C88A4B";
+    const cue = isId ? "KLIK UNTUK DETAIL LENGKAP ↗" : "CLICK SHEET FOR FULL DOSSIER ↗";
+    ctx.fillText(cue, c.width - 64 - ctx.measureText(cue).width, 668);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  const sheetGroup = new THREE.Group();
+  sheetGroup.position.set(0, 0, 0.058);
+  sheetGroup.rotation.z = -0.0175; // subtle -1° hand-pinned tilt
+
+  const sheetFaceMat = new THREE.MeshStandardMaterial({
+    map: drawEditorialDossierCanvas(activeLang),
+    roughness: 0.96,
+    metalness: 0.0
+  });
+  const sheetEdgeMat = new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.95 });
+  const sheetMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(SHEET_W, SHEET_H, 0.014),
+    [sheetEdgeMat, sheetEdgeMat, sheetEdgeMat, sheetEdgeMat, sheetFaceMat, sheetEdgeMat]
+  );
+  sheetMesh.userData.keepSharedMat = true;
+  sheetMesh.userData.isDossierSheet = true;
+  sheetGroup.add(sheetMesh);
+
+  // 2 Brass pushpins at top corners
+  [-SHEET_W / 2 + 0.09, SHEET_W / 2 - 0.09].forEach((px) => {
+    const pin = new THREE.Mesh(
+      new THREE.SphereGeometry(0.024, 14, 14),
+      new THREE.MeshStandardMaterial({ color: COLORS.brass, roughness: 0.3, metalness: 0.85 })
+    );
+    pin.position.set(px, SHEET_H / 2 - 0.065, 0.022);
+    sheetGroup.add(pin);
   });
 
-  // Thin 3D connecting strings linking progression cards (Edu -> Intern -> Lead -> Goals)
-  const stringPairs = [
-    [new THREE.Vector3(0.0, 0.57, 0.085), new THREE.Vector3(0.78, 0.55, 0.085)],
-    [new THREE.Vector3(0.78, 0.55, 0.085), new THREE.Vector3(-0.78, -0.09, 0.085)],
-    [new THREE.Vector3(-0.78, -0.09, 0.085), new THREE.Vector3(0.78, -0.1, 0.085)]
-  ];
-  const yarnMat = new THREE.LineBasicMaterial({ color: 0x9e5940, transparent: true, opacity: 0.72 });
-  stringPairs.forEach(([a, b]) => {
-    const geo = new THREE.BufferGeometry().setFromPoints([a, b]);
-    board.add(new THREE.Line(geo, yarnMat));
+  // 2 Subtle translucent masking tape tabs at bottom corners
+  [
+    [-SHEET_W / 2 + 0.11, -SHEET_H / 2 + 0.04, -0.45],
+    [SHEET_W / 2 - 0.11, -SHEET_H / 2 + 0.04, 0.45]
+  ].forEach(([tx, ty, rot]) => {
+    const tape = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.045, 0.004),
+      new THREE.MeshStandardMaterial({ color: 0xe8dfd0, transparent: true, opacity: 0.56, roughness: 0.9 })
+    );
+    tape.position.set(tx, ty, 0.012);
+    tape.rotation.z = rot;
+    sheetGroup.add(tape);
   });
+
+  board.add(sheetGroup);
+
+  function refreshBoardTextures() {
+    const oldMap = sheetFaceMat.map;
+    sheetFaceMat.map = drawEditorialDossierCanvas(activeLang);
+    sheetFaceMat.needsUpdate = true;
+    if (oldMap) oldMap.dispose();
+  }
+
+  portraitImg.onload = () => {
+    portraitLoaded = true;
+    refreshBoardTextures();
+  };
+  portraitImg.src = "assets/profile.jfif";
 
   registerStation(board, {
     route: "#/background",
     title: { en: "02 · Background", id: "02 · Profil" },
-    preview: { en: "Zoom in on pinboard — Bio & CV", id: "Zoom ke papan — Profil & CV" },
+    preview: { en: "Zoom in on dossier sheet", id: "Zoom ke lembar profil" },
     focusPos: new THREE.Vector3(0.25, 2.52, 0.92),
     focusTarget: new THREE.Vector3(0.25, 2.52, -1.52),
     lightPos: new THREE.Vector3(0.25, 2.52, -0.5),
@@ -816,21 +1002,6 @@ function initWorkshop() {
     lightPos: new THREE.Vector3(0.62, 1.32, 0.3)
   });
 
-  // Update pinboard card CanvasTextures cleanly when EN/ID toggles
-  function refreshBoardTextures() {
-    cardLayout.forEach((spec) => {
-      const entry = cardMaterials[spec.key];
-      if (!entry) return;
-      const oldMap = entry.mat.map;
-      entry.mat.map = drawCardCanvas(CARD_CONTENT[activeLang][spec.key], {
-        bg: entry.sticky ? "#d4a974" : "#f3efe6",
-        sticky: entry.sticky
-      }, maxAniso);
-      entry.mat.needsUpdate = true;
-      if (oldMap) oldMap.dispose();
-    });
-  }
-
   // =================================================================
   // Raycasting, Hover Tooltip & Click (Direct Zoom for Pinboard)
   // =================================================================
@@ -847,15 +1018,19 @@ function initWorkshop() {
 
   function renderTooltip(station, x, y) {
     if (!tooltip) return;
-    if (!station || boardMode) {
+    if (!station) {
       tooltip.hidden = true;
       return;
     }
     tooltip.hidden = false;
-    tooltip.innerHTML = `
-      <div class="tt-title">${station.title[activeLang] || station.title.en}</div>
-      <div class="tt-preview">${station.preview[activeLang] || station.preview.en}</div>
-    `;
+    if (boardMode && station.isBoard) {
+      tooltip.innerHTML = `<div class="tt-title">${activeLang === "id" ? "Buka biodata lengkap" : "Open full bio"}</div>`;
+    } else {
+      tooltip.innerHTML = `
+        <div class="tt-title">${station.title[activeLang] || station.title.en}</div>
+        <div class="tt-preview">${station.preview[activeLang] || station.preview.en}</div>
+      `;
+    }
     tooltip.style.left = `${x}px`;
     tooltip.style.top = `${y}px`;
   }
@@ -888,26 +1063,10 @@ function initWorkshop() {
     const hits = raycaster.intersectObjects(allMeshes, false);
 
     if (boardMode) {
-      // Clicking an individual pinned card nudges closer to inspect it; clicking empty board pulls back
-      if (hits.length > 0 && hits[0].object.userData.pinCard) {
-        const cg = hits[0].object.userData.pinCard;
-        flyingTo = {
-          startTime: performance.now(),
-          duration: 600,
-          fromPos: camera.position.clone(),
-          fromTarget: controls.target.clone(),
-          toPos: cg.userData.zoomPos.clone(),
-          toTarget: cg.userData.zoomTarget.clone()
-        };
-      } else {
-        flyingTo = {
-          startTime: performance.now(),
-          duration: 600,
-          fromPos: camera.position.clone(),
-          fromTarget: controls.target.clone(),
-          toPos: new THREE.Vector3(0.25, 2.52, isMobile ? 2.45 : 0.92),
-          toTarget: new THREE.Vector3(0.25, 2.52, -1.52)
-        };
+      if (hits.length > 0 && hits[0].object.userData.isDossierSheet) {
+        if (typeof window.openBackgroundDossier === "function") {
+          window.openBackgroundDossier();
+        }
       }
       return;
     }

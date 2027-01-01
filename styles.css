@@ -1096,6 +1096,89 @@ body.intro-landed .floating-chrome {
   gap: 28px 36px;
 }
 
+/* Unfolded Editorial Dossier Pop-Up Layout */
+.dossier-split {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 32px 40px;
+  align-items: start;
+}
+
+.dossier-right {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.dossier-rail {
+  position: relative;
+  padding-left: 18px;
+  border-left: 1px solid rgba(236, 232, 225, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rail-item {
+  position: relative;
+}
+
+.rail-dot {
+  position: absolute;
+  left: -22px;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.dossier-tags {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dossier-tags span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-secondary);
+}
+
+.dossier-skills-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.dossier-focus-strip {
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 138, 75, 0.35);
+  background: rgba(200, 138, 75, 0.08);
+}
+
+.focus-tag {
+  color: var(--accent);
+}
+
+.focus-text {
+  margin-top: 4px;
+  font-size: 0.86rem;
+  color: var(--text);
+}
+
+@media (max-width: 860px) {
+  .dossier-split,
+  .dossier-skills-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
 .block-label {
   font-family: var(--font-mono);
   font-size: 0.68rem;

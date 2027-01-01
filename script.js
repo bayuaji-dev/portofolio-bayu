@@ -34,26 +34,30 @@ const I18N = {
     "work.figma": "Open in Figma",
 
     "bg.title": "Background",
-    "bg.sub": "Industrial internship, leadership, technical skills, and education.",
-    "bg.gpaLabel": "Mechatronics & AI · UPI",
-    "bg.experience": "Experience",
+    "bg.sub": "Mechatronics & AI undergraduate · Klaten / Purwakarta",
+    "bg.gpaLabel": "UPI Purwakarta · '24",
+    "bg.timeline": "Timeline",
+    "bg.experience": "Industrial Experience",
     "bg.liftechDate": "Jul 2023 – Dec 2023",
-    "bg.liftechRole": "Engineering Helper & Inventory Staff Intern — Cikarang Barat",
-    "bg.liftechB1": "Assisted senior engineers with preventive maintenance, electrical wiring, and protective cover servicing on industrial lifting systems under safety procedures.",
-    "bg.liftechB2": "Took over warehouse inventory tracking and spare-part stock records independently after two weeks of onboarding.",
+    "bg.liftechRole": "Engineering Helper Intern & Inventory Staff Intern — Cikarang Barat",
+    "bg.liftechB1": "Preventive maintenance, electrical wiring, protective cover servicing, and workplace safety compliance for industrial lifting systems.",
+    "bg.liftechB2": "Managed warehouse inventory tracking and spare-part stock independently after a two-week onboarding period.",
     "bg.leadership": "Leadership",
-    "bg.himaDate": "Feb 2026 – Present",
-    "bg.himaRole": "Head of Organizational Resource Development (PSDO)",
-    "bg.himaDesc": "Oversees internal member development, performance evaluations, and the METASTRO 2026 cadre program.",
-    "bg.bemRole": "Staff, Ministry of Human Resource Development",
-    "bg.bemDesc": "Ran monitoring and evaluation reviews and cross-ministry leadership programs for student organizations.",
-    "bg.skills": "Skills",
-    "bg.skillAuto": "Automation & Electrical",
-    "bg.skillEmbedded": "Embedded & IoT",
-    "bg.skillCad": "CAD & Interface",
+    "bg.himaDate": "Feb 2026 – Dec 2026",
+    "bg.himaRole": "Head of HRD (PSDO)",
+    "bg.himaDesc": "Internal capacity building, staff evaluations, and METASTRO 2026 cadre onboarding.",
+    "bg.bemDate": "Feb 2026 – Dec 2026",
+    "bg.bemRole": "Staff, Ministry of HRD (PSDM)",
+    "bg.bemDesc": "Monitoring & Evaluation frameworks and cross-ministry leadership initiatives.",
+    "bg.skills": "Technical Skills",
+    "bg.skillAuto": "Automation & Control",
+    "bg.skillMaint": "Maintenance & Operations",
+    "bg.skillCad": "Embedded Systems & CAD",
+    "bg.focusLabel": "2027 Focus",
+    "bg.focusText": "Industrial Automation · Instrumentation · Embedded IoT · Control Systems",
     "bg.education": "Education",
     "bg.upiDate": "2024 – Present",
-    "bg.upiDegree": "B.Eng., Mechatronics & Artificial Intelligence — Purwakarta Campus",
+    "bg.upiDegree": "B.Eng., Mechatronics & AI — Purwakarta Campus",
     "bg.smkDate": "Jun 2021 – Jul 2024",
     "bg.smkDesc": "Vocational High School — Klaten",
 
@@ -93,26 +97,30 @@ const I18N = {
     "work.figma": "Buka di Figma",
 
     "bg.title": "Profil",
-    "bg.sub": "Pengalaman magang, organisasi kampus, keahlian teknis, dan pendidikan.",
-    "bg.gpaLabel": "Mekatronika & AI · UPI",
-    "bg.experience": "Pengalaman",
+    "bg.sub": "Mahasiswa Mekatronika & AI · Klaten / Purwakarta",
+    "bg.gpaLabel": "UPI Purwakarta · '24",
+    "bg.timeline": "Linimasa",
+    "bg.experience": "Pengalaman Industri",
     "bg.liftechDate": "Jul 2023 – Des 2023",
     "bg.liftechRole": "Magang Engineering Helper & Staf Inventaris — Cikarang Barat",
-    "bg.liftechB1": "Membantu engineer senior mengerjakan preventive maintenance, wiring listrik, dan perawatan cover pelindung pada alat angkat industri sesuai prosedur K3.",
-    "bg.liftechB2": "Menangani pencatatan inventaris gudang dan ketersediaan suku cadang secara mandiri setelah dua minggu masa adaptasi.",
+    "bg.liftechB1": "Preventive maintenance, wiring listrik, perawatan cover pelindung, dan kepatuhan K3 pada sistem pengangkat industri.",
+    "bg.liftechB2": "Menangani pencatatan inventaris gudang dan ketersediaan suku cadang secara mandiri setelah dua minggu adaptasi.",
     "bg.leadership": "Organisasi",
-    "bg.himaDate": "Feb 2026 – Sekarang",
-    "bg.himaRole": "Kepala Departemen PSDO",
-    "bg.himaDesc": "Mengelola pengembangan anggota, evaluasi kinerja staf, dan pelaksanaan kaderisasi METASTRO 2026.",
+    "bg.himaDate": "Feb 2026 – Des 2026",
+    "bg.himaRole": "Kadep PSDO (HRD)",
+    "bg.himaDesc": "Pengembangan anggota, evaluasi kinerja staf, dan kaderisasi METASTRO 2026.",
+    "bg.bemDate": "Feb 2026 – Des 2026",
     "bg.bemRole": "Staf Kementerian PSDM",
-    "bg.bemDesc": "Menjalankan monitoring dan evaluasi serta kegiatan kepemimpinan lintas kementerian untuk organisasi mahasiswa.",
-    "bg.skills": "Keahlian",
-    "bg.skillAuto": "Otomasi & Kelistrikan",
-    "bg.skillEmbedded": "Embedded & IoT",
-    "bg.skillCad": "CAD & Antarmuka",
+    "bg.bemDesc": "Kerangka Monitoring & Evaluasi serta inisiatif kepemimpinan lintas kementerian.",
+    "bg.skills": "Keahlian Teknis",
+    "bg.skillAuto": "Otomasi & Kontrol",
+    "bg.skillMaint": "Perawatan & Operasional",
+    "bg.skillCad": "Embedded Systems & CAD",
+    "bg.focusLabel": "Fokus 2027",
+    "bg.focusText": "Otomasi Industri · Instrumentasi · Embedded IoT · Sistem Kontrol",
     "bg.education": "Pendidikan",
     "bg.upiDate": "2024 – Sekarang",
-    "bg.upiDegree": "S1 Mekatronika & Kecerdasan Buatan — Kampus Purwakarta",
+    "bg.upiDegree": "S1 Mekatronika & AI — Kampus Purwakarta",
     "bg.smkDate": "Jun 2021 – Jul 2024",
     "bg.smkDesc": "Sekolah Menengah Kejuruan — Klaten",
 
@@ -730,6 +738,18 @@ function initOpening() {
   );
 }
 
+window.openBackgroundDossier = function () {
+  openOverlay("background");
+};
+
+function closeDossierOrHome() {
+  if (activePanelKey === "background" && currentView === "background") {
+    closeOverlay();
+    return;
+  }
+  window.location.hash = "#/home";
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(currentLang);
   parseRoute();
@@ -744,23 +764,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Overlay close interactions: × button, Esc key, clicking blurred scrim
   document.querySelectorAll("[data-close-overlay]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      window.location.hash = "#/home";
-    });
+    btn.addEventListener("click", closeDossierOrHome);
   });
 
   const scrim = document.getElementById("overlayScrim");
   if (scrim) {
     scrim.addEventListener("click", (e) => {
       if (e.target === scrim) {
-        window.location.hash = "#/home";
+        closeDossierOrHome();
       }
     });
   }
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && (activePanelKey || currentView === "background")) {
-      window.location.hash = "#/home";
+    if (e.key === "Escape") {
+      if (activePanelKey) {
+        closeDossierOrHome();
+      } else if (currentView === "background") {
+        window.location.hash = "#/home";
+      }
     }
   });
 

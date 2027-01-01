@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20270102a" />
   <script type="importmap">
     {
       "imports": {
@@ -145,7 +145,7 @@
       </div>
     </section>
 
-    <!-- POP-UP 2: BACKGROUND (Editorial 2-Column Dossier) -->
+    <!-- POP-UP 2: BACKGROUND (Unfolded Editorial Dossier) -->
     <section
       class="glass-modal glass-modal-bg"
       id="panel-background"
@@ -161,88 +161,99 @@
           <div class="dossier-identity">
             <img src="assets/profile.jfif" alt="Bayu Aji Wahyu Utomo" class="profile-thumb" id="profileThumb" />
             <div>
-              <h2 class="modal-title" id="bgTitle" data-i18n="bg.title">Background</h2>
-              <p class="modal-sub" data-i18n="bg.sub">Industrial internship, leadership, technical skills, and education.</p>
+              <h2 class="modal-title" id="bgTitle">Bayu Aji Wahyu Utomo</h2>
+              <p class="modal-sub" data-i18n="bg.sub">Mechatronics &amp; AI undergraduate · Klaten / Purwakarta</p>
             </div>
           </div>
 
           <div class="gpa-callout">
-            <span class="mono-meta" data-i18n="bg.gpaLabel">Mechatronics &amp; AI · UPI</span>
+            <span class="mono-meta" data-i18n="bg.gpaLabel">UPI Purwakarta · '24</span>
             <p class="gpa-number">3.75<span class="gpa-scale"> / 4.00</span></p>
           </div>
         </div>
 
-        <div class="bg-grid">
+        <div class="dossier-split">
+          <!-- Left column (~38%): Vertical Timeline Rail -->
           <div class="bg-block">
-            <h3 class="block-label" data-i18n="bg.experience">Experience</h3>
-            <div class="entry">
-              <div class="entry-head">
-                <h4 class="entry-title">PT Liftech Abdi Perkasa</h4>
-                <span class="mono-meta" data-i18n="bg.liftechDate">Jul 2023 – Dec 2023</span>
-              </div>
-              <p class="entry-role" data-i18n="bg.liftechRole">Engineering Helper &amp; Inventory Staff Intern — Cikarang Barat</p>
-              <ul class="entry-list">
-                <li data-i18n="bg.liftechB1">Assisted senior engineers with preventive maintenance, electrical wiring, and protective cover servicing on industrial lifting systems under safety procedures.</li>
-                <li data-i18n="bg.liftechB2">Took over warehouse inventory tracking and spare-part stock records independently after two weeks of onboarding.</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="bg-block">
-            <h3 class="block-label" data-i18n="bg.leadership">Leadership</h3>
-            <div class="entry">
-              <div class="entry-head">
-                <h4 class="entry-title">HIMATRONIKA-AI</h4>
-                <span class="mono-meta" data-i18n="bg.himaDate">Feb 2026 – Present</span>
-              </div>
-              <p class="entry-role" data-i18n="bg.himaRole">Head of Organizational Resource Development (PSDO)</p>
-              <p class="entry-desc" data-i18n="bg.himaDesc">Oversees internal member development, performance evaluations, and the METASTRO 2026 cadre program.</p>
-            </div>
-
-            <div class="entry">
-              <div class="entry-head">
-                <h4 class="entry-title">BEM REMA UPI Purwakarta</h4>
-                <span class="mono-meta">2025</span>
-              </div>
-              <p class="entry-role" data-i18n="bg.bemRole">Staff, Ministry of Human Resource Development</p>
-              <p class="entry-desc" data-i18n="bg.bemDesc">Ran monitoring and evaluation reviews and cross-ministry leadership programs for student organizations.</p>
-            </div>
-          </div>
-
-          <div class="bg-block">
-            <h3 class="block-label" data-i18n="bg.skills">Skills</h3>
-            <div class="skills-columns">
-              <div class="skill-group">
-                <h4 class="skill-heading" data-i18n="bg.skillAuto">Automation &amp; Electrical</h4>
-                <p class="skill-items">PLC Programming, Electrical Wiring, Sensors &amp; Transducers, Preventive Maintenance</p>
-              </div>
-              <div class="skill-group">
-                <h4 class="skill-heading" data-i18n="bg.skillEmbedded">Embedded &amp; IoT</h4>
-                <p class="skill-items">ESP32 / ESP32-S3, Arduino Uno, TinyML (Random Forest), Firebase RTDB</p>
-              </div>
-              <div class="skill-group">
-                <h4 class="skill-heading" data-i18n="bg.skillCad">CAD &amp; Interface</h4>
-                <p class="skill-items">Autodesk Fusion 360, SolidWorks, SolidCraft, Figma UI Design</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-block">
-            <h3 class="block-label" data-i18n="bg.education">Education</h3>
-            <div class="entry">
-              <div class="entry-head">
-                <h4 class="entry-title">Universitas Pendidikan Indonesia</h4>
+            <h3 class="block-label" data-i18n="bg.timeline">Timeline</h3>
+            <div class="dossier-rail">
+              <div class="rail-item">
+                <span class="rail-dot"></span>
                 <span class="mono-meta" data-i18n="bg.upiDate">2024 – Present</span>
+                <h4 class="entry-title">Universitas Pendidikan Indonesia</h4>
+                <p class="entry-role" data-i18n="bg.upiDegree">B.Eng., Mechatronics &amp; AI — Purwakarta Campus</p>
+                <div class="dossier-tags">
+                  <span>PLC</span>
+                  <span>Sensors &amp; Transducers</span>
+                  <span>Microcontrollers</span>
+                  <span>IoT</span>
+                  <span>Robotics</span>
+                </div>
               </div>
-              <p class="entry-role" data-i18n="bg.upiDegree">B.Eng., Mechatronics &amp; Artificial Intelligence — Purwakarta Campus</p>
+
+              <div class="rail-item">
+                <span class="rail-dot"></span>
+                <span class="mono-meta" data-i18n="bg.himaDate">Feb 2026 – Dec 2026</span>
+                <h4 class="entry-title">HIMATRONIKA-AI</h4>
+                <p class="entry-role" data-i18n="bg.himaRole">Head of HRD (PSDO)</p>
+                <p class="entry-desc" data-i18n="bg.himaDesc">Internal capacity building, staff evaluations, and METASTRO 2026 cadre onboarding.</p>
+              </div>
+
+              <div class="rail-item">
+                <span class="rail-dot"></span>
+                <span class="mono-meta" data-i18n="bg.bemDate">Feb 2026 – Dec 2026</span>
+                <h4 class="entry-title">BEM REMA UPI Purwakarta</h4>
+                <p class="entry-role" data-i18n="bg.bemRole">Staff, Ministry of HRD (PSDM)</p>
+                <p class="entry-desc" data-i18n="bg.bemDesc">Monitoring &amp; Evaluation frameworks and cross-ministry leadership initiatives.</p>
+              </div>
+
+              <div class="rail-item">
+                <span class="rail-dot"></span>
+                <span class="mono-meta" data-i18n="bg.smkDate">Jun 2021 – Jul 2024</span>
+                <h4 class="entry-title">SMK LEONARDO</h4>
+                <p class="entry-role" data-i18n="bg.smkDesc">Vocational High School — Klaten</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right column (~62%): Industrial Experience + 3-Group Skills Matrix -->
+          <div class="dossier-right">
+            <div class="bg-block">
+              <h3 class="block-label" data-i18n="bg.experience">Industrial Experience</h3>
+              <div class="entry">
+                <div class="entry-head">
+                  <h4 class="entry-title">PT Liftech Abdi Perkasa</h4>
+                  <span class="mono-meta" data-i18n="bg.liftechDate">Jul 2023 – Dec 2023</span>
+                </div>
+                <p class="entry-role" data-i18n="bg.liftechRole">Engineering Helper Intern &amp; Inventory Staff Intern — Cikarang Barat</p>
+                <ul class="entry-list">
+                  <li data-i18n="bg.liftechB1">Preventive maintenance, electrical wiring, protective cover servicing, and workplace safety compliance for industrial lifting systems.</li>
+                  <li data-i18n="bg.liftechB2">Managed warehouse inventory tracking and spare-part stock independently after a two-week onboarding period.</li>
+                </ul>
+              </div>
             </div>
 
-            <div class="entry">
-              <div class="entry-head">
-                <h4 class="entry-title">SMK LEONARDO</h4>
-                <span class="mono-meta" data-i18n="bg.smkDate">Jun 2021 – Jul 2024</span>
+            <div class="bg-block">
+              <h3 class="block-label" data-i18n="bg.skills">Technical Skills</h3>
+              <div class="dossier-skills-3">
+                <div class="skill-group">
+                  <h4 class="skill-heading" data-i18n="bg.skillAuto">Automation &amp; Control</h4>
+                  <p class="skill-items">PLC, Electrical Wiring, Sensor &amp; Actuator Integration</p>
+                </div>
+                <div class="skill-group">
+                  <h4 class="skill-heading" data-i18n="bg.skillMaint">Maintenance &amp; Operations</h4>
+                  <p class="skill-items">Preventive Maintenance, Safety Compliance, Systematic Troubleshooting, Inventory Tracking</p>
+                </div>
+                <div class="skill-group">
+                  <h4 class="skill-heading" data-i18n="bg.skillCad">Embedded Systems &amp; CAD</h4>
+                  <p class="skill-items">Arduino Uno &amp; ESP32, Real-Time Dashboards, Fusion 360 &amp; SolidWorks, UI Design &amp; AI / GenAI</p>
+                </div>
               </div>
-              <p class="entry-role" data-i18n="bg.smkDesc">Vocational High School — Klaten</p>
+            </div>
+
+            <div class="dossier-focus-strip">
+              <span class="mono-meta focus-tag" data-i18n="bg.focusLabel">2027 Focus</span>
+              <p class="focus-text" data-i18n="bg.focusText">Industrial Automation · Instrumentation · Embedded IoT · Control Systems</p>
             </div>
           </div>
         </div>
@@ -304,7 +315,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js"></script>
-  <script type="module" src="workshop3d.js"></script>
+  <script src="script.js?v=20270102a"></script>
+  <script type="module" src="workshop3d.js?v=20270102a"></script>
 </body>
 </html>
