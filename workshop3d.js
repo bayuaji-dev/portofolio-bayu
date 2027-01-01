@@ -17,7 +17,10 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 const ROOM_RADIUS = 6.2;
 const WALL_HEIGHT = 4.6;
 const DOME_HEIGHT = 3.8;
-const MAX_CAM_DIST = ROOM_RADIUS - 1.25; // 4.95m — strictly inside the stone vault
+const SHELF_OUTER_R = ROOM_RADIUS - 0.04;
+const SHELF_DEPTH = 0.48;
+const SHELF_INNER_R = SHELF_OUTER_R - SHELF_DEPTH;
+const MAX_CAM_DIST = Math.min(ROOM_RADIUS - 1.25, SHELF_INNER_R - 0.85); // 4.83m — strictly inside curved shelves
 
 const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.05, 0.1);
 const DEFAULT_CAM_POS = new THREE.Vector3(0.45, 2.25, 4.65);
@@ -914,64 +917,95 @@ function initWorkshop() {
   scene.add(nook);
 
   // =================================================================
-  // 5. Wooden Bookshelves (InstancedMesh leather spines!)
+  // 5. True Curved Arc Bookshelves (ExtrudeGeometry + Polar InstancedMesh)
   // =================================================================
-  function buildBookshelf(xPos, zPos, rotY, leaveAlcove = false) {
-    const shelfGroup = new THREE.Group();
-    shelfGroup.position.set(xPos, 0, zPos);
-    shelfGroup.rotation.y = rotY;
-    const unitW = 2.6;
-    const unitH = 4.1;
-    const unitD = 0.56;
+  const shelfHeights = [0.16, 0.78, 1.4, 2.02, 2.68, 3.3, 3.92];
+  const bookColors = [0x4a2426, 0x263830, 0x6e512d, 0x3b2a20, 0x282b30, 0x523929];
+  const bookGeo = new THREE.BoxGeometry(0.055, 0.42, 0.34);
+  const bookMat = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.04 });
 
-    const back = new THREE.Mesh(new THREE.BoxGeometry(unitW, unitH, 0.05), walnutMat);
-    back.position.set(0, unitH / 2, -unitD / 2);
-    shelfGroup.add(back);
-    [-unitW / 2, unitW / 2].forEach((sx) => {
-      const side = new THREE.Mesh(new THREE.BoxGeometry(0.08, unitH, unitD), walnutMat);
-      side.position.set(sx, unitH / 2, 0);
-      shelfGroup.add(side);
-    });
-    const shelfHeights = [0.16, 0.78, 1.4, 2.02, 2.68, 3.3, 3.92];
+  function makeArcPlankGeo(innerR, outerR, startAng, endAng, thickness) {
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, outerR, startAng, endAng, false);
+    shape.absarc(0, 0, innerR, endAng, startAng, true);
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 24 });
+    geo.rotateX(-Math.PI / 2);
+    return geo;
+  }
+
+  function buildCurvedBay(startAng, endAng, leaveAlcove = false) {
+    const bayGroup = new THREE.Group();
+    const unitH = 4.02;
+
+    // Bottom plinth + all shelf planks + stepped top cornice
+    const plinth = new THREE.Mesh(makeArcPlankGeo(SHELF_INNER_R - 0.02, SHELF_OUTER_R, startAng, endAng, 0.16), walnutMat);
+    plinth.position.y = 0;
+    bayGroup.add(plinth);
+
     shelfHeights.forEach((sy) => {
-      const plank = new THREE.Mesh(new THREE.BoxGeometry(unitW, 0.06, unitD), walnutMat);
-      plank.position.set(0, sy, 0);
-      shelfGroup.add(plank);
+      const plank = new THREE.Mesh(makeArcPlankGeo(SHELF_INNER_R, SHELF_OUTER_R, startAng, endAng, 0.055), walnutMat);
+      plank.position.y = sy;
+      plank.castShadow = true;
+      plank.receiveShadow = true;
+      bayGroup.add(plank);
     });
 
-    const bookColors = [0x4a2426, 0x263830, 0x6e512d, 0x3b2a20, 0x282b30, 0x523929];
-    const bookGeo = new THREE.BoxGeometry(0.055, 0.42, 0.34);
-    const bookMat = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.04 });
-    const maxBooks = 140;
+    const cornice = new THREE.Mesh(makeArcPlankGeo(SHELF_INNER_R - 0.04, SHELF_OUTER_R, startAng, endAng, 0.1), walnutMat);
+    cornice.position.y = unitH;
+    bayGroup.add(cornice);
+
+    // Radial vertical dividers aligned strictly toward (0,0,0)
+    const numDividers = 4;
+    const divAngles = [];
+    for (let i = 0; i <= numDividers; i++) {
+      const a = startAng + ((endAng - startAng) * i) / numDividers;
+      divAngles.push(a);
+      const midR = (SHELF_INNER_R + SHELF_OUTER_R) / 2;
+      const div = new THREE.Mesh(new THREE.BoxGeometry(SHELF_DEPTH, unitH, 0.065), walnutMat);
+      div.position.set(Math.cos(a) * midR, unitH / 2, -Math.sin(a) * midR);
+      div.rotation.y = a;
+      bayGroup.add(div);
+    }
+
+    // Polar InstancedMesh books (step angle by inner radius so zero clipping)
+    const maxBooks = 260;
     const booksInst = new THREE.InstancedMesh(bookGeo, bookMat, maxBooks);
     const dummy = new THREE.Object3D();
     const color = new THREE.Color();
+    const dTheta = 0.072 / SHELF_INNER_R;
     let idx = 0;
 
     shelfHeights.slice(0, -1).forEach((sy, sIdx) => {
-      if (leaveAlcove && sIdx === 2) return;
-      for (let bx = -unitW / 2 + 0.14; bx < unitW / 2 - 0.14 && idx < maxBooks; bx += 0.072) {
-        if (Math.random() < 0.08) continue;
-        const hScale = 0.78 + Math.random() * 0.38;
-        dummy.position.set(bx, sy + 0.03 + (0.42 * hScale) / 2, 0.04 + (Math.random() - 0.5) * 0.05);
-        dummy.scale.set(0.85 + Math.random() * 0.45, hScale, 0.88 + Math.random() * 0.22);
-        dummy.rotation.z = Math.random() < 0.06 ? 0.16 : 0;
-        dummy.updateMatrix();
-        booksInst.setMatrixAt(idx, dummy.matrix);
-        color.setHex(bookColors[Math.floor(Math.random() * bookColors.length)]);
-        booksInst.setColorAt(idx, color);
-        idx++;
+      for (let b = 0; b < divAngles.length - 1; b++) {
+        if (leaveAlcove && sIdx === 2 && b === 1) continue;
+        const a0 = divAngles[b] + 0.025;
+        const a1 = divAngles[b + 1] - 0.025;
+        for (let a = a0; a < a1 && idx < maxBooks; a += dTheta) {
+          if (Math.random() < 0.08) continue;
+          const hScale = 0.78 + Math.random() * 0.36;
+          const r = SHELF_INNER_R + 0.22 + (Math.random() - 0.5) * 0.04;
+          dummy.position.set(Math.cos(a) * r, sy + 0.055 + (0.42 * hScale) / 2, -Math.sin(a) * r);
+          dummy.rotation.set(0, a + Math.PI / 2, Math.random() < 0.05 ? 0.14 : 0);
+          dummy.scale.set(0.85 + Math.random() * 0.4, hScale, 0.86 + Math.random() * 0.2);
+          dummy.updateMatrix();
+          booksInst.setMatrixAt(idx, dummy.matrix);
+          color.setHex(bookColors[Math.floor(Math.random() * bookColors.length)]);
+          booksInst.setColorAt(idx, color);
+          idx++;
+        }
       }
     });
     booksInst.count = idx;
     booksInst.instanceMatrix.needsUpdate = true;
     if (booksInst.instanceColor) booksInst.instanceColor.needsUpdate = true;
-    shelfGroup.add(booksInst);
-    scene.add(shelfGroup);
+    bayGroup.add(booksInst);
+    scene.add(bayGroup);
   }
 
-  buildBookshelf(-3.75, -1.65, 0.52, true); // Left shelf with IoT Pond alcove
-  buildBookshelf(3.95, -2.95, -0.58, false); // Right shelf framing the window
+  // Left & Right curved wall bays (clear of 0° arched window and 180° rear oak door)
+  buildCurvedBay(Math.PI * 0.74, Math.PI * 1.24, true);
+  buildCurvedBay(-Math.PI * 0.24, Math.PI * 0.26, false);
 
   // =================================================================
   // 6. Hero Brass & Matte-Black Refractor Telescope
