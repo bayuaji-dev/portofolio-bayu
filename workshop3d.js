@@ -1802,7 +1802,12 @@ function initWorkshop() {
   const tmpProj = new THREE.Vector3();
 
   function updateBeacons() {
-    if (!guideVisible || !guideBeaconsEl) return;
+    if (!guideBeaconsEl) return;
+    if (introMode || overlayOpen || boardMode) {
+      guideBeaconsEl.style.opacity = "0";
+      return;
+    }
+    guideBeaconsEl.style.opacity = "";
     const w = stage.clientWidth || window.innerWidth;
     const h = stage.clientHeight || window.innerHeight;
     beaconNodes.forEach((b) => {
@@ -1842,7 +1847,7 @@ function initWorkshop() {
       firstFrameSent = true;
       window.dispatchEvent(new CustomEvent("workshop3d-ready"));
     }
-    if (guideVisible) updateBeacons();
+    updateBeacons();
 
     if (flyingTo) {
       const t = Math.min((now - flyingTo.startTime) / flyingTo.duration, 1);
@@ -2036,7 +2041,7 @@ function initWorkshop() {
   }
   function setGuideVisible(val) {
     guideVisible = Boolean(val);
-    if (guideVisible) updateBeacons();
+    updateBeacons();
   }
   function setLanguage(lang) {
     activeLang = lang === "id" ? "id" : "en";

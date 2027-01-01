@@ -1859,3 +1859,30 @@ body:has(.overlay-scrim.is-open) .hr-quick-bar {
     font-size: 0.66rem;
   }
 }
+
+/* =====================================================================
+   Keep 3D Beacon Taglines Visible After Dismissing Scene 2 Guide Card
+   ===================================================================== */
+body[data-intro-phase="done"] .guide-layer {
+  display: block !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+  background: transparent !important;
+}
+
+body[data-intro-phase="done"] .guide-vignette,
+body[data-intro-phase="done"] .guide-card {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+body[data-intro-phase="done"] .guide-beacons {
+  opacity: 0.85;
+  transition: opacity 0.35s ease;
+}
+
+body:has(.overlay-scrim.is-open) .guide-beacons,
+body:has(.board-back-btn:not([hidden])) .guide-beacons {
+  opacity: 0 !important;
+}
