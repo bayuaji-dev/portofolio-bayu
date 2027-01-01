@@ -648,7 +648,7 @@ function initWorkshop() {
     bumpScale: 0.02,
     roughness: 0.9,
     metalness: 0.02,
-    side: THREE.BackSide
+    side: THREE.DoubleSide
   });
   const stoneSolidMat = new THREE.MeshStandardMaterial({
     map: masonryTex,
@@ -708,7 +708,7 @@ function initWorkshop() {
   // Continuous flush dark-stone baseboard ring (with open doorway arc matching cylWall)
   const baseboardRing = new THREE.Mesh(
     new THREE.CylinderGeometry(ROOM_RADIUS - 0.04, ROOM_RADIUS - 0.04, 0.18, 64, 1, true, doorGap, Math.PI * 2 - doorGap * 2),
-    new THREE.MeshStandardMaterial({ color: COLORS.baseboard, roughness: 0.9, side: THREE.BackSide })
+    new THREE.MeshStandardMaterial({ color: COLORS.baseboard, roughness: 0.9, side: THREE.DoubleSide })
   );
   baseboardRing.position.y = 0.09;
   scene.add(baseboardRing);
@@ -935,13 +935,13 @@ function initWorkshop() {
   rearDoorGroup.position.set(0, 0, ROOM_RADIUS - 0.12);
   rearDoorGroup.rotation.y = Math.PI;
 
-  // Open stone doorway frame (left jamb, right jamb, lintel) so oak doors & interior are clearly visible!
-  const doorJambL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.85, 0.22), stoneSolidMat);
-  doorJambL.position.set(-0.91, 1.425, 0.04);
-  const doorJambR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.85, 0.22), stoneSolidMat);
-  doorJambR.position.set(0.91, 1.425, 0.04);
-  const doorLintel = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.18, 0.22), stoneSolidMat);
-  doorLintel.position.set(0, 2.76, 0.04);
+  // Real thick masonry doorway tunnel (depth ~0.58) connecting inner wall to outer vestibule
+  const doorJambL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.9, 0.58), stoneSolidMat);
+  doorJambL.position.set(-0.94, 1.45, -0.18);
+  const doorJambR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.9, 0.58), stoneSolidMat);
+  doorJambR.position.set(0.94, 1.45, -0.18);
+  const doorLintel = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.24, 0.58), stoneSolidMat);
+  doorLintel.position.set(0, 2.78, -0.18);
   const doorFrame = new THREE.Group();
   doorFrame.add(doorJambL, doorJambR, doorLintel);
   const doorArch = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 0.96, 0.16, 24, 1, false, 0, Math.PI), stoneSolidMat);
@@ -995,13 +995,13 @@ function initWorkshop() {
 
   // Compact enclosed dark-stone entry vestibule behind the rear door (for Scene 1 POV walk-in)
   const vestMat = new THREE.MeshStandardMaterial({ color: 0x22211f, roughness: 0.92, side: THREE.BackSide });
-  const vestBox = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.6, 3.6), vestMat);
-  vestBox.position.set(0, 1.8, -1.78);
-  const vestFloor = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.6), floorMat);
+  const vestBox = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.6, 4.4), vestMat);
+  vestBox.position.set(0, 1.8, -2.28);
+  const vestFloor = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.4), floorMat);
   vestFloor.rotation.x = -Math.PI / 2;
-  vestFloor.position.set(0, 0.005, -1.78);
-  const vestLight = new THREE.PointLight(0xffcf96, 5.5, 6.5, 1.6);
-  vestLight.position.set(0, 1.75, -1.35);
+  vestFloor.position.set(0, 0.005, -2.28);
+  const vestLight = new THREE.PointLight(0xffcf96, 5.2, 6.8, 1.6);
+  vestLight.position.set(0, 1.85, -1.65);
 
   rearDoorGroup.add(doorFrame, doorArch, leftDoorPivot, rightDoorPivot, threshold, vestBox, vestFloor, vestLight);
 
@@ -2267,11 +2267,11 @@ function initWorkshop() {
       controls.update();
       if (t >= 1) flyingTo = null;
     } else if (introMode) {
-      // Scene 1: wait inside the stone vestibule facing the closed oak door
+      // Scene 1: wait further back inside vestibule aimed toward arched window & telescope
       controls.enabled = false;
       controls.maxDistance = 99;
-      camera.position.set(0, 1.62, ROOM_RADIUS + 2.25);
-      controls.target.set(0, 1.4, 0);
+      camera.position.set(0, 1.55, ROOM_RADIUS + 2.75);
+      controls.target.set(0, 2.15, -3.5);
       camera.lookAt(controls.target);
     } else {
       controls.update();
@@ -2356,8 +2356,8 @@ function initWorkshop() {
     walkIn = {
       startTime: performance.now(),
       settled: false,
-      fromPos: new THREE.Vector3(0, 1.62, ROOM_RADIUS + 2.25),
-      fromTarget: new THREE.Vector3(0, 1.4, 0)
+      fromPos: new THREE.Vector3(0, 1.55, ROOM_RADIUS + 2.75),
+      fromTarget: new THREE.Vector3(0, 2.15, -3.5)
     };
     unlockControlsSoon(ENTER_TIMELINE.settleEnd + 400);
   }
