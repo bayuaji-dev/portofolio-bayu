@@ -12,13 +12,13 @@ const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.18, -0.42);
 
 const COLORS = {
   bg: 0x0f0f0e,
-  wall: 0x1c1b19,
-  floor: 0x161513,
-  metal: 0x242321,
-  metalLight: 0x3f3c37,
+  wall: 0x22201d,
+  floor: 0x181715,
+  metal: 0x272623,
+  metalLight: 0x45423c,
   brass: 0xc88a4b,
   brassGlow: 0xe0a262,
-  coolRim: 0x8ea4b8
+  coolRim: 0x9ab0c4
 };
 
 function canUseWebGL() {
@@ -214,8 +214,8 @@ function initWorkshop() {
   // =================================================================
   // Lighting Hierarchy
   // =================================================================
-  const BASE_HEMI = 0.85;
-  const BASE_RIM = 0.95;
+  const BASE_HEMI = 1.15;
+  const BASE_RIM = 1.05;
   const hemi = new THREE.HemisphereLight(0xaab4bf, 0x241e19, BASE_HEMI);
   scene.add(hemi);
 
@@ -656,6 +656,12 @@ function initWorkshop() {
     renderer.setSize(w, h, false);
   }
   window.addEventListener("resize", onResize);
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(onResize);
+    ro.observe(stage);
+  }
+  requestAnimationFrame(onResize);
+  setTimeout(onResize, 120);
 
   let lastTime = performance.now();
   function animate(now) {
