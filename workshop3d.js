@@ -7,8 +7,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 // Elevated 3/4 architectural corner camera framing
-const DEFAULT_CAM_POS = new THREE.Vector3(5.35, 3.2, 4.35);
-const DEFAULT_TARGET = new THREE.Vector3(-0.08, 1.22, -0.38);
+const DEFAULT_CAM_POS = new THREE.Vector3(4.65, 2.9, 4.95);
+const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.18, -0.42);
 
 const COLORS = {
   bg: 0x0f0f0e,
@@ -179,14 +179,11 @@ function initWorkshop() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(COLORS.bg);
-  scene.fog = new THREE.FogExp2(COLORS.bg, 0.082);
+  scene.fog = new THREE.FogExp2(COLORS.bg, 0.055);
 
-  const camera = new THREE.PerspectiveCamera(
-    36,
-    stage.clientWidth / Math.max(stage.clientHeight, 1),
-    0.1,
-    40
-  );
+  const initW = stage.clientWidth || window.innerWidth;
+  const initH = stage.clientHeight || window.innerHeight;
+  const camera = new THREE.PerspectiveCamera(38, initW / Math.max(initH, 1), 0.1, 40);
   camera.position.copy(DEFAULT_CAM_POS);
 
   const renderer = new THREE.WebGLRenderer({
@@ -195,7 +192,7 @@ function initWorkshop() {
     powerPreference: "high-performance"
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
-  renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+  renderer.setSize(initW, initH, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
   renderer.shadowMap.enabled = !isMobile;
@@ -652,8 +649,8 @@ function initWorkshop() {
   });
 
   function onResize() {
-    const w = stage.clientWidth;
-    const h = Math.max(stage.clientHeight, 1);
+    const w = stage.clientWidth || window.innerWidth;
+    const h = Math.max(stage.clientHeight || window.innerHeight, 1);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
@@ -751,4 +748,9 @@ function initWorkshop() {
   }
 }
 
-initWorkshop();
+try {
+  initWorkshop();
+} catch (err) {
+  console.error("Workshop3D init failed:", err);
+  showFallback();
+}
