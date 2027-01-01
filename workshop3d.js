@@ -1895,40 +1895,77 @@ function initWorkshop() {
     beaconSmall: true
   });
 
-  // Jejak Baca (articulated brass reading lamp + open book + ESP32-CAM)
-  const jejakProp = new THREE.Group();
-  jejakProp.position.set(1.22, 0.975, -0.22);
-  const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.042, 22), brassMat); lBase.position.y = 0.021;
+  // Standalone Matte-Black Architect Swing-Arm Desk Lamp (decorative, NOT part of Jejak Baca)
+  const archLamp = new THREE.Group();
+  archLamp.position.set(1.22, 0.975, -0.22);
+  const lampBlackMat = new THREE.MeshStandardMaterial({ color: 0x161618, roughness: 0.52, metalness: 0.45 });
+  const lampKnobMat = new THREE.MeshStandardMaterial({ color: 0xc86b3c, roughness: 0.36, metalness: 0.72 });
+  const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.165, 0.045, 28), lampBlackMat);
+  lBase.position.y = 0.0225;
+  lBase.castShadow = true;
+  const lPivot = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.075, 16), lampBlackMat);
+  lPivot.position.y = 0.075;
   const lampUp = new THREE.Vector3(0, 1, 0);
-  const pBase = new THREE.Vector3(0, 0.04, 0);
-  const pElbow = new THREE.Vector3(0.12, 0.62, -0.04);
-  const pHead = new THREE.Vector3(-0.22, 0.96, 0.04);
-  const makeStrut = (a, b, rTop, rBot) => {
+  const pBase = new THREE.Vector3(0, 0.1, 0);
+  const pElbow = new THREE.Vector3(0.22, 0.56, -0.02);
+  const pHead = new THREE.Vector3(-0.18, 0.94, 0.03);
+  const makeTwinStrut = (a, b, r, sep) => {
     const dir = new THREE.Vector3().subVectors(b, a);
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, dir.length(), 12), brassMat);
-    mesh.position.addVectors(a, b).multiplyScalar(0.5);
-    mesh.quaternion.setFromUnitVectors(lampUp, dir.normalize());
-    return mesh;
+    const len = dir.length();
+    const g = new THREE.Group();
+    [-sep, sep].forEach((oz) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), lampBlackMat);
+      m.position.set(0, 0, oz);
+      g.add(m);
+    });
+    g.position.addVectors(a, b).multiplyScalar(0.5);
+    g.quaternion.setFromUnitVectors(lampUp, dir.normalize());
+    return g;
   };
-  const lArm1 = makeStrut(pBase, pElbow, 0.016, 0.018);
-  const lArm2 = makeStrut(pElbow, pHead, 0.014, 0.016);
-  const lElbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), brassMat); lElbowJoint.position.copy(pElbow);
-  const lHeadJoint = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 12), brassMat); lHeadJoint.position.copy(pHead);
-  const lShade = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.22, 20, 1, true), graphiteMat); lShade.position.set(-0.22, 0.92, 0.04); lShade.rotation.z = 0.42;
-  lShade.material = lShade.material.clone(); lShade.material.side = THREE.DoubleSide;
-  const lBulb = new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffe0b2, emissive: 0xffaa52, emissiveIntensity: 2.5, roughness: 0.2, toneMapped: false }));
-  lBulb.position.set(-0.2, 0.89, 0.04);
-  jejakProp.add(lElbowJoint, lHeadJoint);
-  const bookCover = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.018, 0.32), graphiteMat); bookCover.position.set(-0.46, 0.009, 0.14);
+  const lArm1 = makeTwinStrut(pBase, pElbow, 0.011, 0.02);
+  const lArm2 = makeTwinStrut(pElbow, pHead, 0.01, 0.018);
+  const knobGeo = new THREE.CylinderGeometry(0.014, 0.014, 0.068, 12);
+  knobGeo.rotateX(Math.PI / 2);
+  const lJointB = new THREE.Mesh(knobGeo, lampKnobMat); lJointB.position.copy(pBase);
+  const lJointE = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 0.056), lampBlackMat); lJointE.position.copy(pElbow);
+  const lKnobE = new THREE.Mesh(knobGeo, lampKnobMat); lKnobE.position.copy(pElbow);
+  const lJointH = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.056, 0.052), lampBlackMat); lJointH.position.copy(pHead);
+  const lKnobH = new THREE.Mesh(knobGeo, lampKnobMat); lKnobH.position.copy(pHead);
+  const lNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.066, 0.13, 20), lampBlackMat);
+  lNeck.position.set(-0.22, 0.99, 0.03);
+  lNeck.rotation.z = 0.56;
+  const lShade = new THREE.Mesh(new THREE.ConeGeometry(0.165, 0.19, 24, 1, true), lampBlackMat);
+  lShade.position.set(-0.28, 0.89, 0.03);
+  lShade.rotation.z = 0.56;
+  lShade.material = lShade.material.clone();
+  lShade.material.side = THREE.DoubleSide;
+  const lShadeInner = new THREE.Mesh(
+    new THREE.ConeGeometry(0.155, 0.18, 24, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xfff3db, emissive: 0xffd08c, emissiveIntensity: 1.4, side: THREE.BackSide, toneMapped: false })
+  );
+  lShadeInner.position.set(-0.28, 0.885, 0.03);
+  lShadeInner.rotation.z = 0.56;
+  const lBulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.044, 14, 14),
+    new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xffbe66, emissiveIntensity: 2.6, toneMapped: false })
+  );
+  lBulb.position.set(-0.29, 0.86, 0.03);
+  archLamp.add(lBase, lPivot, lArm1, lArm2, lJointB, lJointE, lKnobE, lJointH, lKnobH, lNeck, lShade, lShadeInner, lBulb);
+  addContactShadow(archLamp, 0, 0.004, 0, 0.44, 0.44, 0.62);
+  scene.add(archLamp);
+
+  // Jejak Baca (clickable open hardcover book + ESP32-CAM mini module only)
+  const jejakProp = new THREE.Group();
+  jejakProp.position.set(0.76, 0.975, -0.08);
+  const bookCover = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.018, 0.32), graphiteMat); bookCover.position.set(0, 0.009, 0);
   const pageLeft = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.022, 0.29), new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.94 }));
-  pageLeft.position.set(-0.57, 0.024, 0.14); pageLeft.rotation.z = 0.04;
+  pageLeft.position.set(-0.11, 0.024, 0); pageLeft.rotation.z = 0.04;
   const pageRight = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.022, 0.29), new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.94 }));
-  pageRight.position.set(-0.35, 0.024, 0.14); pageRight.rotation.z = -0.04;
-  const camArm = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.16, 0.022), brassMat); camArm.position.set(-0.46, 0.09, -0.01); camArm.rotation.x = 0.28;
-  const camHead = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.048, 0.045), graphiteMat); camHead.position.set(-0.46, 0.16, 0.02); camHead.rotation.x = 0.55;
-  jejakProp.add(lBase, lArm1, lArm2, lShade, lBulb, bookCover, pageLeft, pageRight, camArm, camHead);
-  addContactShadow(jejakProp, 0, 0.004, 0, 0.44, 0.44, 0.62);
-  addContactShadow(jejakProp, -0.46, 0.004, 0.14, 0.62, 0.44, 0.58);
+  pageRight.position.set(0.11, 0.024, 0); pageRight.rotation.z = -0.04;
+  const camArm = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.16, 0.022), brassMat); camArm.position.set(0, 0.09, -0.15); camArm.rotation.x = 0.28;
+  const camHead = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.048, 0.045), graphiteMat); camHead.position.set(0, 0.16, -0.12); camHead.rotation.x = 0.55;
+  jejakProp.add(bookCover, pageLeft, pageRight, camArm, camHead);
+  addContactShadow(jejakProp, 0, 0.004, 0, 0.62, 0.44, 0.58);
   registerStation(jejakProp, {
     route: "#/work/jejak-baca",
     title: { en: "Jejak Baca", id: "Jejak Baca" },
