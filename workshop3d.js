@@ -8,6 +8,10 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 // Shared architectural constants driving walls, dome, props, and camera clamps
 const ROOM_RADIUS = 6.2;
@@ -432,6 +436,109 @@ function initWorkshop() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
+  // Observatory-matched procedural environment reflections (PMREMGenerator)
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x0d1118);
+    // Cool midnight-blue window panel
+    const envWin = new THREE.Mesh(
+      new THREE.PlaneGeometry(6, 7),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0x6c8fc4).multiplyScalar(2.4), side: THREE.DoubleSide })
+    );
+    envWin.position.set(0, 3, -9);
+    envScene.add(envWin);
+    // Warm tungsten desk lamp panel
+    const envWarm1 = new THREE.Mesh(
+      new THREE.PlaneGeometry(3, 3),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0xe8a052).multiplyScalar(2.8), side: THREE.DoubleSide })
+    );
+    envWarm1.position.set(4, 3.5, 2);
+    envWarm1.lookAt(0, 1, 0);
+    envScene.add(envWarm1);
+    // Warm rear sconce panel
+    const envWarm2 = new THREE.Mesh(
+      new THREE.PlaneGeometry(5, 2.5),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0xc88a4b).multiplyScalar(1.8), side: THREE.DoubleSide })
+    );
+    envWarm2.position.set(-2, 2.8, 9);
+    envWarm2.lookAt(0, 1, 0);
+    envScene.add(envWarm2);
+    const envRT = pmrem.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.65;
+    pmrem.dispose();
+  } catch {
+    // Graceful fallback if PMREM is unavailable
+  }
+
+  // Subtle selective bloom post-processing (high threshold so pinboard sheets NEVER glow)
+  let composer = null;
+  let bloomPass = null;
+  try {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(stage.clientWidth || window.innerWidth, Math.max(stage.clientHeight || window.innerHeight, 1)),
+      0.24, // gentle strength
+      0.35, // tight radius
+      1.08  // high threshold (>= 1.05)
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+  } catch {
+    composer = null;
+  }
+
+  // Shared radial contact shadow texture + helper
+  const contactShadowTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+    g.addColorStop(0.0, "rgba(0,0,0,0.58)");
+    g.addColorStop(0.55, "rgba(0,0,0,0.22)");
+    g.addColorStop(1.0, "rgba(0,0,0,0.0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.needsUpdate = true;
+    return t;
+  })();
+  const contactShadowGeo = new THREE.PlaneGeometry(1, 1);
+  contactShadowGeo.rotateX(-Math.PI / 2);
+  function addContactShadow(parent, x, y, z, rx, rz, opacity = 0.72) {
+    const m = new THREE.Mesh(
+      contactShadowGeo,
+      new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, opacity, depthWrite: false })
+    );
+    m.position.set(x, y, z);
+    m.scale.set(rx, 1, rz);
+    parent.add(m);
+    return m;
+  }
+
+  // Shared procedural brushed-metal micro-roughness map
+  const brushedRoughTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#888888";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 2) {
+      const v = 110 + Math.floor(Math.random() * 48);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(0, y, 256, 2);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = maxAniso;
+    return t;
+  })();
+
   // Full 360° inside-out OrbitControls containment (NO wall clipping!)
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
@@ -535,17 +642,18 @@ function initWorkshop() {
     metalness: 0.02
   });
 
-  const walnutMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture(maxAniso), roughness: 0.62, metalness: 0.06 });
+  const walnutMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture(maxAniso), roughnessMap: brushedRoughTex, roughness: 0.62, metalness: 0.06 });
   const oakMat = new THREE.MeshStandardMaterial({ color: COLORS.oak, roughness: 0.68, metalness: 0.04 });
-  const ironMat = new THREE.MeshStandardMaterial({ color: COLORS.iron, roughness: 0.48, metalness: 0.72 });
-  const graphiteMat = new THREE.MeshStandardMaterial({ color: COLORS.graphite, roughness: 0.44, metalness: 0.7 });
-  const metalLightMat = new THREE.MeshStandardMaterial({ color: COLORS.metalLight, roughness: 0.36, metalness: 0.76 });
+  const ironMat = new THREE.MeshStandardMaterial({ color: COLORS.iron, roughnessMap: brushedRoughTex, roughness: 0.46, metalness: 0.62 });
+  const graphiteMat = new THREE.MeshStandardMaterial({ color: COLORS.graphite, roughnessMap: brushedRoughTex, roughness: 0.45, metalness: 0.6 });
+  const metalLightMat = new THREE.MeshStandardMaterial({ color: COLORS.metalLight, roughnessMap: brushedRoughTex, roughness: 0.36, metalness: 0.76 });
   const brassMat = new THREE.MeshStandardMaterial({
     color: COLORS.brass,
+    roughnessMap: brushedRoughTex,
     roughness: 0.28,
-    metalness: 0.84,
+    metalness: 0.9,
     emissive: COLORS.brass,
-    emissiveIntensity: 0.1
+    emissiveIntensity: 0.08
   });
 
   // =================================================================
@@ -629,6 +737,48 @@ function initWorkshop() {
   );
   skyBacking.position.set(0, 2.05, 0.02);
   winGroup.add(skyBacking);
+
+  // Shader 1: Gentle twinkling starfield behind window mullions
+  const starCount = 110;
+  const starPos = new Float32Array(starCount * 3);
+  const starPhase = new Float32Array(starCount);
+  for (let i = 0; i < starCount; i++) {
+    starPos[i * 3] = (Math.random() - 0.5) * 2.9;
+    starPos[i * 3 + 1] = 1.0 + Math.random() * 2.75;
+    starPos[i * 3 + 2] = 0.045;
+    starPhase[i] = Math.random() * Math.PI * 2;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute("aPhase", new THREE.BufferAttribute(starPhase, 1));
+  const starMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `
+      attribute float aPhase;
+      varying float vPhase;
+      void main() {
+        vPhase = aPhase;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = 2.6 + sin(aPhase * 2.0) * 1.1;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying float vPhase;
+      void main() {
+        vec2 p = gl_PointCoord - 0.5;
+        float d = length(p);
+        if (d > 0.5) discard;
+        float tw = 0.5 + 0.5 * sin(uTime * 1.4 + vPhase * 3.0);
+        float alpha = smoothstep(0.5, 0.05, d) * (0.35 + 0.65 * tw);
+        gl_FragColor = vec4(0.88, 0.93, 1.0, alpha);
+      }
+    `
+  });
+  winGroup.add(new THREE.Points(starGeo, starMat));
 
   const winArch = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.085, 12, 42, Math.PI), ironMat);
   winArch.position.set(0, 2.48, 0.08);
@@ -882,6 +1032,7 @@ function initWorkshop() {
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 0.09), brassMat);
     foot.position.set(x, 0.02, z);
     desk.add(foot);
+    addContactShadow(desk, x, 0.004, z, 0.36, 0.36, 0.62);
   });
   scene.add(desk);
 
@@ -954,7 +1105,27 @@ function initWorkshop() {
     new THREE.MeshStandardMaterial({ map: makeMonitorTexture(maxAniso), emissive: 0x3b2c1d, emissiveIntensity: 0.45, roughness: 0.3 })
   );
   monScreen.position.set(0, 0.56, 0.023);
-  monitor.add(monBase, monStand, monFrame, monScreen);
+  // Shader 3: Ultra-subtle vertical phosphor/scanline shimmer on Monitor screen
+  const scanlineMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      void main() {
+        float lines = 0.5 + 0.5 * sin(vUv.y * 220.0);
+        float sweep = smoothstep(0.0, 0.14, 0.14 - abs(fract(vUv.y - uTime * 0.08) - 0.5));
+        float a = lines * 0.045 + sweep * 0.06;
+        gl_FragColor = vec4(0.82, 0.72, 0.56, a);
+      }
+    `
+  });
+  const monScanOverlay = new THREE.Mesh(new THREE.PlaneGeometry(1.09, 0.61), scanlineMat);
+  monScanOverlay.position.set(0, 0.56, 0.026);
+  monitor.add(monBase, monStand, monFrame, monScreen, monScanOverlay);
+  addContactShadow(scene, -0.26, 0.979, -0.44, 0.68, 0.46, 0.62);
   registerStation(monitor, {
     route: "#/work",
     title: { en: "01 · Projects", id: "01 · Proyek" },
@@ -1298,6 +1469,7 @@ function initWorkshop() {
   const cardStrip = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.01, 0.025), brassMat);
   cardStrip.position.set(0, 0.026, 0.04);
   card.add(cardPlate, cardStrip);
+  addContactShadow(card, 0, 0.003, 0, 0.56, 0.36, 0.55);
   registerStation(card, {
     route: "#/contact",
     title: { en: "03 · Contact", id: "03 · Kontak" },
@@ -1342,6 +1514,7 @@ function initWorkshop() {
     lfProp.add(wh, hb);
   });
   lfProp.add(lfPlate, lfPcb, lfArrayBar);
+  addContactShadow(lfProp, 0, 0.003, 0, 0.72, 0.58, 0.65);
   registerStation(lfProp, {
     route: "#/work/line-follower",
     title: { en: "Line Follower Robot", id: "Line Follower Robot" },
@@ -1359,7 +1532,7 @@ function initWorkshop() {
   pondProp.rotation.y = 0.52;
   const tankOuter = new THREE.Mesh(
     new THREE.BoxGeometry(0.48, 0.3, 0.3),
-    new THREE.MeshStandardMaterial({ color: 0x456068, transparent: true, opacity: 0.44, roughness: 0.16, metalness: 0.12 })
+    new THREE.MeshPhysicalMaterial({ color: 0x6f96a0, transparent: true, opacity: 0.34, roughness: 0.12, metalness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.12 })
   );
   tankOuter.position.set(-0.22, 0.15, 0);
   const waterBlock = new THREE.Mesh(
@@ -1367,19 +1540,41 @@ function initWorkshop() {
     new THREE.MeshStandardMaterial({ color: 0x2f6a73, transparent: true, opacity: 0.68, roughness: 0.2 })
   );
   waterBlock.position.set(-0.22, 0.11, 0);
+  // Shader 2: Animated subtle water surface ripple & cool aqua caustic hint
+  const waterMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      void main() {
+        float w1 = sin(vUv.x * 24.0 + uTime * 2.2) * cos(vUv.y * 18.0 - uTime * 1.7);
+        float w2 = sin((vUv.x + vUv.y) * 30.0 - uTime * 2.6);
+        float shimmer = 0.5 + 0.5 * (w1 * 0.6 + w2 * 0.4);
+        vec3 col = mix(vec3(0.18, 0.44, 0.48), vec3(0.55, 0.85, 0.92), shimmer * 0.6);
+        gl_FragColor = vec4(col, 0.72);
+      }
+    `
+  });
+  const waterTop = new THREE.Mesh(new THREE.PlaneGeometry(0.435, 0.255), waterMat);
+  waterTop.rotation.x = -Math.PI / 2;
+  waterTop.position.set(-0.22, 0.212, 0);
   const probe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 10), brassMat);
   probe1.position.set(-0.12, 0.25, 0.04);
   const espBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.22), graphiteMat);
   espBox.position.set(0.28, 0.11, 0);
   const statusLed = new THREE.Mesh(
     new THREE.SphereGeometry(0.018, 10, 10),
-    new THREE.MeshStandardMaterial({ color: 0x52c87e, emissive: 0x38b366, emissiveIntensity: 1.9 })
+    new THREE.MeshStandardMaterial({ color: 0x52c87e, emissive: 0x38b366, emissiveIntensity: 2.2, toneMapped: false })
   );
   statusLed.position.set(0.18, 0.16, 0.115);
   const dcMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.14, 14), metalLightMat);
   dcMotor.rotation.z = Math.PI / 2;
   dcMotor.position.set(0.28, 0.275, 0);
-  pondProp.add(tankOuter, waterBlock, probe1, espBox, statusLed, dcMotor);
+  pondProp.add(tankOuter, waterBlock, waterTop, probe1, espBox, statusLed, dcMotor);
+  addContactShadow(pondProp, 0, 0.004, 0, 1.08, 0.56, 0.62);
   registerStation(pondProp, {
     route: "#/work/iot-pond",
     title: { en: "IoT Pond Water Quality", id: "IoT Pond Water Quality" },
@@ -1404,9 +1599,10 @@ function initWorkshop() {
   bShell.position.set(0, 0.212, 0);
   const bWhiteBase = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.018, 0.106), new THREE.MeshStandardMaterial({ color: 0xe6e2da, roughness: 0.78 }));
   bWhiteBase.position.set(0, 0.172, 0);
-  const bLed = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 8), new THREE.MeshStandardMaterial({ color: 0xffc88a, emissive: 0xc88a4b, emissiveIntensity: 1.5 }));
+  const bLed = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 8), new THREE.MeshStandardMaterial({ color: 0xffc88a, emissive: 0xc88a4b, emissiveIntensity: 2.0, toneMapped: false }));
   bLed.position.set(-0.05, 0.247, 0.025);
   bandProp.add(bStrapOuter, bShell, bWhiteBase, bLed);
+  addContactShadow(bandProp, 0, 0.004, 0, 0.36, 0.28, 0.56);
   registerStation(bandProp, {
     route: "#/work/helpband",
     title: { en: "HelpBand", id: "HelpBand" },
@@ -1425,7 +1621,7 @@ function initWorkshop() {
   const lArm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.72, 12), brassMat); lArm1.position.set(0.04, 0.38, -0.03); lArm1.rotation.z = -0.22;
   const lArm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.5, 12), brassMat); lArm2.position.set(-0.08, 0.84, 0.02); lArm2.rotation.z = 0.78;
   const lShade = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.22, 20, 1, true), graphiteMat); lShade.position.set(-0.22, 0.98, 0.04); lShade.rotation.z = 0.45;
-  const lBulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffe0b2, emissive: 0xffaa52, emissiveIntensity: 2.5, roughness: 0.2 }));
+  const lBulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffe0b2, emissive: 0xffaa52, emissiveIntensity: 2.5, roughness: 0.2, toneMapped: false }));
   lBulb.position.set(-0.2, 0.93, 0.04);
   const bookCover = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.018, 0.32), graphiteMat); bookCover.position.set(-0.46, 0.009, 0.14);
   const pageLeft = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.022, 0.29), new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.94 }));
@@ -1435,6 +1631,8 @@ function initWorkshop() {
   const camArm = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.16, 0.022), brassMat); camArm.position.set(-0.46, 0.09, -0.01); camArm.rotation.x = 0.28;
   const camHead = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.048, 0.045), graphiteMat); camHead.position.set(-0.46, 0.16, 0.02); camHead.rotation.x = 0.55;
   jejakProp.add(lBase, lArm1, lArm2, lShade, lBulb, bookCover, pageLeft, pageRight, camArm, camHead);
+  addContactShadow(jejakProp, 0, 0.004, 0, 0.44, 0.44, 0.62);
+  addContactShadow(jejakProp, -0.46, 0.004, 0.14, 0.62, 0.44, 0.58);
   registerStation(jejakProp, {
     route: "#/work/jejak-baca",
     title: { en: "Jejak Baca", id: "Jejak Baca" },
@@ -1594,6 +1792,8 @@ function initWorkshop() {
     camera.fov = w < 720 ? 56 : w < 1100 ? 46 : 42;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+    if (composer) composer.setSize(w, h);
+    if (bloomPass) bloomPass.resolution.set(w, h);
   }
   window.addEventListener("resize", onResize);
   if ("ResizeObserver" in window) new ResizeObserver(onResize).observe(stage);
@@ -1653,7 +1853,14 @@ function initWorkshop() {
       s.group.position.y = s.baseY + s.hoverAmount * 0.022;
     });
 
-    renderer.render(scene, camera);
+    // Update 3 lightweight GLSL shader uniforms (zero per-frame allocations)
+    const uSec = now * 0.001;
+    starMat.uniforms.uTime.value = uSec;
+    waterMat.uniforms.uTime.value = uSec;
+    scanlineMat.uniforms.uTime.value = uSec;
+
+    if (composer) composer.render();
+    else renderer.render(scene, camera);
   }
 
   function resume() {
