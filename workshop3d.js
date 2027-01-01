@@ -20,7 +20,8 @@ const DOME_HEIGHT = 3.8;
 const SHELF_OUTER_R = ROOM_RADIUS - 0.04;
 const SHELF_DEPTH = 0.48;
 const SHELF_INNER_R = SHELF_OUTER_R - SHELF_DEPTH;
-const MAX_CAM_DIST = Math.min(ROOM_RADIUS - 1.25, SHELF_INNER_R - 0.85); // 4.83m — strictly inside curved shelves
+const MAX_CAM_DIST = SHELF_INNER_R - 0.35; // 5.33m — wide zoom strictly inside curved shelves
+const MAX_ZOOM_OUT_FOV = 64;
 
 const DEFAULT_TARGET = new THREE.Vector3(0.0, 1.05, 0.1);
 const DEFAULT_CAM_POS = new THREE.Vector3(0.45, 2.25, 4.65);
@@ -547,12 +548,13 @@ function initWorkshop() {
   controls.enableDamping = true;
   controls.dampingFactor = 0.06;
   controls.enablePan = false;
-  controls.minDistance = 1.8;
+  controls.minDistance = 1.05;
   controls.maxDistance = MAX_CAM_DIST;
   controls.minPolarAngle = 0.38;
   controls.maxPolarAngle = Math.PI / 2 - 0.08;
   controls.target.copy(DEFAULT_TARGET);
   controls.update();
+  let BASE_FOV = camera.fov;
 
   // =================================================================
   // Balanced 360° Dual-Tone Lighting
@@ -1900,7 +1902,8 @@ function initWorkshop() {
     const w = stage.clientWidth || window.innerWidth;
     const h = Math.max(stage.clientHeight || window.innerHeight, 1);
     camera.aspect = w / h;
-    camera.fov = w < 720 ? 56 : w < 1100 ? 46 : 42;
+    BASE_FOV = w < 720 ? 56 : w < 1100 ? 48 : 44;
+    camera.fov = BASE_FOV;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
     if (composer) composer.setSize(w, h);
@@ -1943,6 +1946,21 @@ function initWorkshop() {
       controls.update();
     } else {
       controls.update();
+    }
+
+    // Dynamic wide-angle FOV in free room mode only (smooth, capped <= 64°)
+    let targetFov = BASE_FOV;
+    if (!boardMode && !overlayOpen && !introMode) {
+      const dist = camera.position.distanceTo(controls.target);
+      const startZoomFov = controls.maxDistance * 0.7;
+      if (dist > startZoomFov) {
+        const k = Math.min((dist - startZoomFov) / (controls.maxDistance - startZoomFov), 1);
+        targetFov = THREE.MathUtils.lerp(BASE_FOV, MAX_ZOOM_OUT_FOV, k);
+      }
+    }
+    if (Math.abs(targetFov - camera.fov) > 0.02) {
+      camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, delta * 5);
+      camera.updateProjectionMatrix();
     }
 
     lampSpot.intensity = 26 + Math.sin(now * 0.0012) * 1.2;
