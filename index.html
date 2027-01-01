@@ -16,6 +16,14 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#appMain" data-i18n="a11y.skip">Skip to content</a>
@@ -87,9 +95,23 @@
 
   <!-- Multi-View App Container -->
   <main id="appMain" class="app-main" tabindex="-1">
-    <!-- VIEW 1: HOME -->
+    <!-- VIEW 1: HOME (Interactive 3D Workshop Diorama) -->
     <section class="view view-home" id="view-home" data-view="home" hidden>
-      <div class="shell home-layout">
+      <div class="workshop-stage" id="workshopStage">
+        <canvas id="workshopCanvas" aria-label="Interactive 3D mechatronics workshop"></canvas>
+        <div class="workshop-tooltip" id="workshopTooltip" hidden></div>
+
+        <div class="home-overlay">
+          <p class="mono-meta home-location" data-i18n="home.meta">Purwakarta, ID — Mechatronics &amp; AI</p>
+          <h1 class="home-title">
+            Bayu Aji <em class="serif-accent">Wahyu Utomo</em>
+          </h1>
+          <p class="home-hint mono-meta" data-i18n="home.hint">Drag to look around · Click an object to open</p>
+        </div>
+      </div>
+
+      <!-- Fallback shown only if WebGL is unavailable or prefers-reduced-motion -->
+      <div class="shell home-layout home-fallback" id="homeFallback" hidden>
         <div class="home-copy">
           <p class="mono-meta home-location" data-i18n="home.meta">Purwakarta, ID — Mechatronics &amp; AI</p>
           <h1 class="home-title">
@@ -108,22 +130,6 @@
             </a>
             <a href="#/contact" class="text-link" data-i18n="home.contact">Get in touch</a>
           </div>
-        </div>
-
-        <!-- Single restrained geometric wireframe anchor -->
-        <div class="home-anchor" aria-hidden="true">
-          <svg viewBox="0 0 420 420" class="wireframe-svg" fill="none">
-            <circle cx="210" cy="210" r="168" stroke="currentColor" stroke-opacity="0.14" stroke-width="0.9" />
-            <circle cx="210" cy="210" r="118" stroke="currentColor" stroke-opacity="0.18" stroke-width="0.9" />
-            <ellipse cx="210" cy="210" rx="168" ry="62" stroke="currentColor" stroke-opacity="0.22" stroke-width="0.9" transform="rotate(-18 210 210)" />
-            <ellipse cx="210" cy="210" rx="168" ry="62" stroke="currentColor" stroke-opacity="0.18" stroke-width="0.9" transform="rotate(42 210 210)" />
-            <ellipse cx="210" cy="210" rx="62" ry="168" stroke="currentColor" stroke-opacity="0.14" stroke-width="0.9" transform="rotate(12 210 210)" />
-            <line x1="210" y1="22" x2="210" y2="398" stroke="currentColor" stroke-opacity="0.1" stroke-width="0.8" />
-            <line x1="22" y1="210" x2="398" y2="210" stroke="currentColor" stroke-opacity="0.1" stroke-width="0.8" />
-            <circle cx="210" cy="210" r="3" fill="#C88A4B" />
-            <circle cx="352" cy="158" r="2.2" fill="currentColor" fill-opacity="0.55" />
-            <circle cx="88" cy="276" r="2.2" fill="currentColor" fill-opacity="0.4" />
-          </svg>
         </div>
       </div>
     </section>
@@ -317,5 +323,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
+  <script type="module" src="workshop3d.js"></script>
 </body>
 </html>

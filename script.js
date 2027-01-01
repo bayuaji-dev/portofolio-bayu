@@ -8,7 +8,7 @@ const EMAIL = "bayuajiwahyuutama@gmail.com";
 const I18N = {
   en: {
     "a11y.skip": "Skip to content",
-    "opening.coord": "Purwakarta, ID — Mechatronics & AI",
+    //"opening.coord": "Purwakarta, ID — Mechatronics & AI",
     "opening.hint": "Portfolio Archive",
     "opening.enter": "Enter",
 
@@ -18,6 +18,7 @@ const I18N = {
     "nav.contact": "Contact",
 
     "home.meta": "Purwakarta, ID — Mechatronics & AI",
+    "home.hint": "Drag to look around · Click an object to open",
     "home.statement": "Building industrial control systems, embedded hardware, and practical IoT devices from wiring to firmware.",
     "home.cta": "Explore Work",
     "home.contact": "Get in touch",
@@ -84,6 +85,7 @@ const I18N = {
     "nav.contact": "Kontak",
 
     "home.meta": "Purwakarta, ID — Mekatronika & AI",
+    "home.hint": "Geser untuk melihat · Klik objek untuk membuka",
     "home.statement": "Mengerjakan sistem kontrol industri, hardware embedded, dan perangkat IoT dari wiring hingga firmware.",
     "home.cta": "Lihat Proyek",
     "home.contact": "Hubungi saya",
@@ -344,6 +346,9 @@ function applyLanguage(lang) {
   if (currentView === "detail" && currentSlug) {
     renderProjectDetail(currentSlug);
   }
+  if (window.Workshop3D && typeof window.Workshop3D.setLanguage === "function") {
+    window.Workshop3D.setLanguage(currentLang);
+  }
 }
 
 function attachImgFallback(img, label) {
@@ -489,6 +494,15 @@ function showView(viewName, slug = null) {
 
   window.scrollTo({ top: 0, behavior: "instant" });
   closeMobileMenu();
+
+  if (window.Workshop3D) {
+    if (viewName === "home") {
+      window.Workshop3D.resume();
+      window.Workshop3D.resetCamera();
+    } else {
+      window.Workshop3D.pause();
+    }
+  }
 }
 
 function parseRoute() {
