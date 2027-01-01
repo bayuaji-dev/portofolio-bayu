@@ -1050,11 +1050,14 @@ function initWorkshop() {
 
   canvas.addEventListener("pointerdown", (e) => {
     downPos = { x: e.clientX, y: e.clientY };
+    if (flyingTo && !overlayOpen && !boardMode) {
+      flyingTo = null;
+    }
     if (!hoveredStation && !overlayOpen && !boardMode) canvas.style.cursor = "grabbing";
   });
 
   canvas.addEventListener("pointerup", (e) => {
-    if (!running || flyingTo || overlayOpen || introMode) return;
+    if (!running || overlayOpen || introMode) return;
     canvas.style.cursor = hoveredStation ? "pointer" : "grab";
     if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > (isMobile ? 24 : 10)) return;
 
@@ -1187,6 +1190,10 @@ function initWorkshop() {
   }
 
   function playIntroDolly() {
+    introMode = false;
+    overlayOpen = false;
+    boardMode = false;
+    controls.enabled = true;
     const startPos = camera.position.clone().lerp(INTRO_CAM_POS, 0.55);
     camera.position.copy(startPos);
     controls.target.copy(DEFAULT_TARGET);
