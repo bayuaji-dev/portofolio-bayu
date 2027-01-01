@@ -947,4 +947,48 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("copyEmailBtn").addEventListener("click", copyEmail);
+
+  // Subtle warm tungsten cursor light follower (desktop only)
+  const cursorGlow = document.getElementById("cursorGlow");
+  if (
+    cursorGlow &&
+    window.matchMedia("(pointer: fine)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    let gx = -999;
+    let gy = -999;
+    let tx = -999;
+    let ty = -999;
+    let started = false;
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+        if (!started) {
+          started = true;
+          gx = tx;
+          gy = ty;
+          cursorGlow.classList.add("is-active");
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("mouseleave", () => {
+      cursorGlow.classList.remove("is-active");
+    });
+    document.addEventListener("mouseenter", () => {
+      if (started) cursorGlow.classList.add("is-active");
+    });
+
+    const tickGlow = () => {
+      gx += (tx - gx) * 0.14;
+      gy += (ty - gy) * 0.14;
+      cursorGlow.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+      requestAnimationFrame(tickGlow);
+    };
+    requestAnimationFrame(tickGlow);
+  }
 });

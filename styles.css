@@ -1647,6 +1647,40 @@ body[data-intro-phase="scene2"] .guide-card {
   border-top: 1px solid var(--border);
 }
 
+/* Subtle Warm Cursor Light Follower (Desktop Only) */
+.cursor-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 340px;
+  height: 340px;
+  margin-left: -170px;
+  margin-top: -170px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(200, 138, 75, 0.16) 0%,
+    rgba(200, 138, 75, 0.06) 36%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0;
+  transform: translate3d(-999px, -999px, 0);
+  transition: opacity 0.35s ease;
+  will-change: transform;
+}
+
+.cursor-glow.is-active {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-glow {
+    display: none;
+  }
+}
+
 /* =====================================================================
    Toast
    ===================================================================== */
