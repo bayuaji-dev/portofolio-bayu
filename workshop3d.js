@@ -904,10 +904,10 @@ function initWorkshop() {
     winGroup.add(bar);
   });
   const glassPane = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.12, 3.95),
+    archGeo,
     new THREE.MeshPhysicalMaterial({ color: 0x8fb0dc, transparent: true, opacity: 0.08, roughness: 0.12, metalness: 0.25 })
   );
-  glassPane.position.set(0, 1.98, 0.06);
+  glassPane.position.set(0, 0, 0.06);
   winGroup.add(glassPane);
   scene.add(winGroup);
 
