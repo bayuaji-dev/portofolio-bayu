@@ -623,7 +623,7 @@ function initWorkshop() {
   canvas.addEventListener("pointerup", (e) => {
     if (!running || flyingTo || overlayOpen) return;
     canvas.style.cursor = hoveredStation ? "pointer" : "grab";
-    if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) return;
+    if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > (isMobile ? 24 : 10)) return;
 
     updatePointer(e);
     raycaster.setFromCamera(pointer, camera);
