@@ -1455,6 +1455,9 @@ function initWorkshop() {
   let downPos = { x: 0, y: 0 };
   let isDragging = false;
   let unlockTimer = null;
+  let returnMode = "room"; // "room" | "pinboard"
+  const savedBoardPos = new THREE.Vector3();
+  const savedBoardTarget = new THREE.Vector3();
 
   function unlockControlsSoon(delayMs) {
     clearTimeout(unlockTimer);
@@ -1703,6 +1706,7 @@ function initWorkshop() {
         toTarget: boardZoomTarget.clone()
       };
     } else {
+      returnMode = "room";
       flyingTo = {
         startTime: performance.now(),
         duration: 780,
@@ -1711,15 +1715,27 @@ function initWorkshop() {
         toPos: DEFAULT_CAM_POS.clone(),
         toTarget: DEFAULT_TARGET.clone()
       };
-      unlockControlsSoon(860);
+      unlockControlsSoon(930);
     }
   }
   function setOverlayOpen(isOpen, panelKey) {
     overlayOpen = Boolean(isOpen);
-    controls.enabled = !overlayOpen && !boardMode && !introMode;
     hoveredStation = null;
     renderTooltip(null, 0, 0);
+
     if (overlayOpen) {
+      controls.enabled = false;
+      if (boardMode || panelKey === "background") {
+        // Bio modal opened from zoomed Pinboard: do NOT jump back to desk/monitor!
+        returnMode = boardMode ? "pinboard" : "room";
+        if (boardMode) {
+          savedBoardPos.copy(camera.position);
+          savedBoardTarget.copy(controls.target);
+        }
+        return;
+      }
+
+      returnMode = "room";
       const targetRoute =
         panelKey === "contact"
           ? "#/contact"
@@ -1737,17 +1753,44 @@ function initWorkshop() {
           toTarget: DEFAULT_TARGET.clone().lerp(st.focusTarget, 0.36)
         };
       }
-    } else if (!boardMode) {
+      return;
+    }
+
+    // Closing overlay
+    if (returnMode === "pinboard" && boardMode) {
+      // Return strictly to perpendicular zoomed-in Pinboard view; keep Back to Room active
+      const dist = window.innerWidth < 720 ? 3.8 : 2.65;
+      const pinPos = board.position.clone().addScaledVector(boardNormal, dist);
       flyingTo = {
         startTime: performance.now(),
-        duration: 620,
+        duration: 420,
         fromPos: camera.position.clone(),
         fromTarget: controls.target.clone(),
-        toPos: DEFAULT_CAM_POS.clone(),
-        toTarget: DEFAULT_TARGET.clone()
+        toPos: pinPos,
+        toTarget: boardZoomTarget.clone()
       };
-      unlockControlsSoon(700);
+      controls.enabled = false;
+      return;
     }
+
+    // returnMode === "room" (or closed back to #/home)
+    returnMode = "room";
+    controls.enabled = true;
+    controls.enableRotate = true;
+    controls.enableZoom = true;
+    controls.enablePan = false;
+    controls.maxDistance = MAX_CAM_DIST;
+    controls.update();
+
+    flyingTo = {
+      startTime: performance.now(),
+      duration: 620,
+      fromPos: camera.position.clone(),
+      fromTarget: controls.target.clone(),
+      toPos: DEFAULT_CAM_POS.clone(),
+      toTarget: DEFAULT_TARGET.clone()
+    };
+    unlockControlsSoon(770);
   }
   function setIntroMode(active) {
     introMode = Boolean(active);
