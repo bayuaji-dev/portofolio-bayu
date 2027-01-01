@@ -2053,7 +2053,7 @@ function initWorkshop() {
 
   function updateBeacons() {
     if (!guideBeaconsEl) return;
-    if (introMode || overlayOpen || boardMode) {
+    if (introMode) {
       guideBeaconsEl.style.opacity = "0";
       return;
     }
