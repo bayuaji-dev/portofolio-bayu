@@ -719,9 +719,9 @@ function initWorkshop() {
   topLed.position.set(0, 0.74, 0.082);
   board.add(topLed);
 
-  // ONE Single Creative Editorial Dossier Sheet (centered, balanced margins)
-  const SHEET_W = 1.66;
-  const SHEET_H = 0.93;
+  // ONE Single Creative Editorial Dossier Sheet (compact, centered on board)
+  const SHEET_W = 1.24;
+  const SHEET_H = 0.7;
   const portraitImg = new Image();
   portraitImg.crossOrigin = "anonymous";
   let portraitLoaded = false;
