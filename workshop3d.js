@@ -680,14 +680,19 @@ function initWorkshop() {
   compassInner.position.y = 0.004;
   scene.add(compassInner);
 
-  // Full 360° cylindrical stone wall
+  // Full 360° cylindrical stone wall (with open doorway arc at 180° rear door so walk-in sees straight inside)
+  const doorGap = 0.145;
   const cylWall = new THREE.Mesh(
-    new THREE.CylinderGeometry(ROOM_RADIUS, ROOM_RADIUS, WALL_HEIGHT, 64, 1, true),
+    new THREE.CylinderGeometry(ROOM_RADIUS, ROOM_RADIUS, WALL_HEIGHT, 64, 1, true, doorGap, Math.PI * 2 - doorGap * 2),
     stoneMat
   );
   cylWall.position.y = WALL_HEIGHT / 2;
   cylWall.receiveShadow = true;
   scene.add(cylWall);
+  // Header wall panel above the rear arched door so the doorway stays sealed up to the dome
+  const rearWallHeader = new THREE.Mesh(new THREE.BoxGeometry(1.96, WALL_HEIGHT - 2.75, 0.2), stoneSolidMat);
+  rearWallHeader.position.set(0, 2.75 + (WALL_HEIGHT - 2.75) / 2, ROOM_RADIUS - 0.08);
+  scene.add(rearWallHeader);
 
   // Continuous flush dark-stone baseboard ring + subtle gold/brass architectural wall trims
   const baseboardRing = new THREE.Mesh(
