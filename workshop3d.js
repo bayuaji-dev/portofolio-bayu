@@ -715,8 +715,8 @@ function initWorkshop() {
   board.add(topLed);
 
   // ONE Single Creative Editorial Dossier Sheet (centered, -1° tilt)
-  const SHEET_W = 2.32;
-  const SHEET_H = 1.3;
+  const SHEET_W = 1.92;
+  const SHEET_H = 1.08;
   const portraitImg = new Image();
   portraitImg.crossOrigin = "anonymous";
   let portraitLoaded = false;
@@ -979,7 +979,7 @@ function initWorkshop() {
     route: "#/background",
     title: { en: "02 · Background", id: "02 · Profil" },
     preview: { en: "Zoom in on dossier sheet", id: "Zoom ke lembar profil" },
-    focusPos: new THREE.Vector3(0.25, 2.52, 0.92),
+    focusPos: new THREE.Vector3(0.25, 2.52, 1.28),
     focusTarget: new THREE.Vector3(0.25, 2.52, -1.52),
     lightPos: new THREE.Vector3(0.25, 2.52, -0.5),
     isBoard: true
@@ -1221,7 +1221,7 @@ function initWorkshop() {
         duration: 820,
         fromPos: camera.position.clone(),
         fromTarget: controls.target.clone(),
-        toPos: new THREE.Vector3(0.25, 2.52, window.innerWidth < 720 ? 2.45 : 0.92),
+        toPos: new THREE.Vector3(0.25, 2.52, window.innerWidth < 720 ? 2.65 : 1.28),
         toTarget: new THREE.Vector3(0.25, 2.52, -1.52)
       };
     } else {
