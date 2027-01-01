@@ -1560,20 +1560,47 @@ function initWorkshop() {
   });
 
   // =================================================================
-  // 4 Direct Clickable 3D Project Props
+  // 4 Direct Clickable 3D Project Props (+ Left Project Workbench)
   // =================================================================
+  const leftDesk = new THREE.Group();
+  leftDesk.position.set(-3.05, 0, -0.35);
+  leftDesk.rotation.y = 0.28;
+  const ldTop = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.11, 1.12), walnutMat);
+  ldTop.position.set(0, 0.92, 0);
+  ldTop.castShadow = true;
+  ldTop.receiveShadow = true;
+  const ldApron = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.11, 0.92), graphiteMat);
+  ldApron.position.set(0, 0.81, 0);
+  leftDesk.add(ldTop, ldApron);
+  [[-0.88, 0.43, -0.44], [0.88, 0.43, -0.44], [-0.88, 0.43, 0.44], [0.88, 0.43, 0.44]].forEach(([x, y, z]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.86, 0.075), walnutMat);
+    leg.position.set(x, y, z);
+    leg.castShadow = true;
+    leftDesk.add(leg);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.04, 0.085), brassMat);
+    foot.position.set(x, 0.02, z);
+    leftDesk.add(foot);
+    addContactShadow(leftDesk, x, 0.004, z, 0.3, 0.3, 0.6);
+  });
+  scene.add(leftDesk);
+
+  // Warm accent light over the left project workbench
+  const leftDeskLight = new THREE.PointLight(0xffcf96, 2.4, 4.2, 2);
+  leftDeskLight.position.set(-3.05, 2.25, -0.15);
+  scene.add(leftDeskLight);
+
   const trackPad = new THREE.Mesh(
-    new THREE.BoxGeometry(1.18, 0.018, 0.88),
+    new THREE.BoxGeometry(0.92, 0.016, 0.72),
     new THREE.MeshStandardMaterial({ map: makeTrackPadTexture(maxAniso), roughness: 0.92 })
   );
-  trackPad.position.set(2.15, 0.009, 0.82);
-  trackPad.rotation.y = -0.22;
+  trackPad.position.set(0.45, 0.983, 0.04);
+  trackPad.rotation.y = -0.12;
   trackPad.receiveShadow = true;
-  scene.add(trackPad);
+  leftDesk.add(trackPad);
 
   const lfProp = new THREE.Group();
-  lfProp.position.set(2.12, 0.018, 0.84);
-  lfProp.rotation.y = -0.46;
+  lfProp.position.set(-2.62, 0.992, -0.43);
+  lfProp.rotation.y = 0.16;
   const lfPlate = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.045, 0.34), metalLightMat);
   lfPlate.position.y = 0.055;
   const lfPcb = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.032, 0.2), graphiteMat);
@@ -1598,17 +1625,17 @@ function initWorkshop() {
     route: "#/work/line-follower",
     title: { en: "Line Follower Robot", id: "Line Follower Robot" },
     preview: { en: "Chassis & SolidCraft CAD", id: "Sasis & CAD SolidCraft" },
-    focusPos: new THREE.Vector3(2.05, 0.9, 2.25),
-    focusTarget: new THREE.Vector3(2.12, 0.08, 0.84),
-    lightPos: new THREE.Vector3(2.12, 0.55, 1.05),
+    focusPos: new THREE.Vector3(-2.1, 1.55, 1.1),
+    focusTarget: new THREE.Vector3(-2.62, 1.05, -0.43),
+    lightPos: new THREE.Vector3(-2.62, 1.55, -0.2),
     beaconLabel: { en: "Line Follower", id: "Line Follower" },
     beaconSmall: true
   });
 
-  // IoT Pond Water Quality (left bookshelf illuminated alcove)
+  // IoT Pond Water Quality (left project workbench beside Line Follower)
   const pondProp = new THREE.Group();
-  pondProp.position.set(-3.6, 1.43, -1.55);
-  pondProp.rotation.y = 0.52;
+  pondProp.position.set(-3.48, 0.975, -0.22);
+  pondProp.rotation.y = 0.28;
   const tankOuter = new THREE.Mesh(
     new THREE.BoxGeometry(0.48, 0.3, 0.3),
     new THREE.MeshPhysicalMaterial({ color: 0x6f96a0, transparent: true, opacity: 0.34, roughness: 0.12, metalness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.12 })
@@ -1658,9 +1685,9 @@ function initWorkshop() {
     route: "#/work/iot-pond",
     title: { en: "IoT Pond Water Quality", id: "IoT Pond Water Quality" },
     preview: { en: "Best of the Best · Sensors & Control", id: "Best of the Best · Sensor & Kontrol" },
-    focusPos: new THREE.Vector3(-2.65, 1.95, 0.2),
-    focusTarget: new THREE.Vector3(-3.6, 1.62, -1.55),
-    lightPos: new THREE.Vector3(-3.2, 1.95, -0.95),
+    focusPos: new THREE.Vector3(-2.65, 1.55, 1.05),
+    focusTarget: new THREE.Vector3(-3.48, 1.12, -0.22),
+    lightPos: new THREE.Vector3(-3.48, 1.65, 0.05),
     beaconLabel: { en: "IoT Pond", id: "IoT Pond" },
     beaconSmall: true
   });
