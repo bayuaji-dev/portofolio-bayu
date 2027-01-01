@@ -64,7 +64,13 @@
 
   <!-- Minimal Floating Chrome (always transparent over the 3D canvas) -->
   <header class="floating-chrome">
-    <a href="#/home" class="brand" id="headerBrand" aria-label="Bayu Aji Wahyu Utomo home">Bayu Aji</a>
+    <div class="chrome-left">
+      <a href="#/home" class="brand" id="headerBrand" aria-label="Bayu Aji Wahyu Utomo home">Bayu Aji</a>
+      <button type="button" class="board-back-btn" id="boardBackBtn" hidden>
+        <span aria-hidden="true">←</span>
+        <span data-i18n="nav.backRoom">Back to Room</span>
+      </button>
+    </div>
 
     <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">
       <span class="lang-opt is-active" data-lang="en">EN</span>

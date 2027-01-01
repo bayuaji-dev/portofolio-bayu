@@ -13,6 +13,7 @@ const I18N = {
     "opening.enter": "Enter",
 
     "nav.backRoom": "Back to Room",
+    "nav.backRoom": "Back to Room",
     "nav.background": "Background",
     "nav.contact": "Contact",
 
@@ -70,6 +71,7 @@ const I18N = {
     "opening.hint": "Arsip Portofolio",
     "opening.enter": "Masuk",
 
+    "nav.backRoom": "Kembali ke Ruang",
     "nav.backRoom": "Kembali ke Ruang",
     "nav.background": "Profil",
     "nav.contact": "Kontak",
@@ -478,8 +480,33 @@ function closeOverlay() {
 
 function showView(viewName) {
   currentView = viewName;
+  const brand = document.getElementById("headerBrand");
+  const backBtn = document.getElementById("boardBackBtn");
+  const overlay = document.getElementById("homeOverlay");
+
+  if (viewName === "background") {
+    // Direct 3D camera zoom-in to the styrofoam pinboard (NO pop-up overlay!)
+    closeOverlay();
+    if (brand) brand.hidden = true;
+    if (backBtn) backBtn.hidden = false;
+    if (overlay) overlay.classList.remove("is-revealed");
+    if (window.Workshop3D && typeof window.Workshop3D.focusBoard === "function") {
+      window.Workshop3D.focusBoard(true);
+    }
+    return;
+  }
+
+  if (brand) brand.hidden = false;
+  if (backBtn) backBtn.hidden = true;
+  if (window.Workshop3D && typeof window.Workshop3D.focusBoard === "function") {
+    window.Workshop3D.focusBoard(false);
+  }
+
   if (viewName === "home") {
     closeOverlay();
+    if (overlay && document.body.classList.contains("intro-landed")) {
+      overlay.classList.add("is-revealed");
+    }
   } else {
     openOverlay(viewName);
   }
@@ -732,10 +759,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && activePanelKey) {
+    if (e.key === "Escape" && (activePanelKey || currentView === "background")) {
       window.location.hash = "#/home";
     }
   });
+
+  const boardBackBtn = document.getElementById("boardBackBtn");
+  if (boardBackBtn) {
+    boardBackBtn.addEventListener("click", () => {
+      window.location.hash = "#/home";
+    });
+  }
 
   document.getElementById("langToggle").addEventListener("click", () => {
     applyLanguage(currentLang === "en" ? "id" : "en");
