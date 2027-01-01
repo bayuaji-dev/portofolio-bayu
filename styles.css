@@ -460,6 +460,187 @@ body.intro-landed .floating-chrome {
   display: none;
 }
 
+.chrome-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.guide-replay-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(15, 15, 14, 0.55);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  display: grid;
+  place-items: center;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.guide-replay-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Phase 2: Live 3D-Projected Interactive Guide Layer */
+.guide-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+
+.guide-layer[hidden] {
+  display: none;
+}
+
+.guide-layer.is-visible {
+  opacity: 1;
+}
+
+.guide-beacons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.guide-beacon {
+  position: fixed;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.beacon-ring {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(200, 138, 75, 0.85);
+}
+
+.beacon-ring::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(200, 138, 75, 0.75);
+  animation: beaconPulse 2.1s ease-out infinite;
+}
+
+.guide-beacon.is-small .beacon-ring {
+  width: 8px;
+  height: 8px;
+  opacity: 0.85;
+}
+
+.guide-beacon.is-small .beacon-ring::after {
+  inset: -4px;
+}
+
+@keyframes beaconPulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.beacon-tag {
+  padding: 3px 8px;
+  background: rgba(15, 15, 14, 0.84);
+  border: 1px solid rgba(236, 232, 225, 0.16);
+  border-left: 1.5px solid var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.guide-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px 9px 16px;
+  border-radius: 999px;
+  background: rgba(15, 15, 14, 0.72);
+  border: 1px solid rgba(236, 232, 225, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  max-width: calc(100vw - 28px);
+}
+
+.guide-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.guide-dismiss {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 138, 75, 0.5);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.guide-dismiss:hover {
+  background: rgba(200, 138, 75, 0.15);
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .beacon-tag {
+    display: none;
+  }
+
+  .guide-pill {
+    bottom: 72px;
+    font-size: 0.62rem;
+    gap: 8px;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon-ring::after {
+    animation: none;
+  }
+}
+
 .brand {
   font-size: 0.95rem;
   font-weight: 500;

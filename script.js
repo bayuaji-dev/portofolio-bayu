@@ -56,6 +56,12 @@ const I18N = {
     "bg.skillCad": "Embedded Systems & CAD",
     "bg.focusLabel": "2027 Focus",
     "bg.focusText": "Industrial Automation · Instrumentation · Embedded IoT · Control Systems",
+    "bg.orgTitle": "Organizational Experience",
+    "bg.bemDur": "1 yr",
+    "bg.himaDur": "2 yrs",
+    "bg.certsTitle": "Certifications",
+    "guide.hint": "Drag to orbit · Click any glowing object to explore details",
+    "guide.gotIt": "Got it",
     "bg.education": "Education",
     "bg.upiDate": "2024 – Present",
     "bg.upiDegree": "B.Eng., Mechatronics & AI — Purwakarta Campus",
@@ -120,6 +126,12 @@ const I18N = {
     "bg.skillCad": "Embedded Systems & CAD",
     "bg.focusLabel": "Fokus 2027",
     "bg.focusText": "Otomasi Industri · Instrumentasi · Embedded IoT · Sistem Kontrol",
+    "bg.orgTitle": "Pengalaman Organisasi",
+    "bg.bemDur": "1 thn",
+    "bg.himaDur": "2 thn",
+    "bg.certsTitle": "Sertifikasi",
+    "guide.hint": "Geser untuk muter · Klik benda bertitik untuk info lengkap",
+    "guide.gotIt": "Mengerti",
     "bg.education": "Pendidikan",
     "bg.upiDate": "2024 – Sekarang",
     "bg.upiDegree": "S1 Mekatronika & AI — Kampus Purwakarta",
@@ -620,6 +632,9 @@ function initOpening() {
   const revealHome = () => {
     document.body.classList.add("intro-landed");
     if (overlay) overlay.classList.add("is-revealed");
+    if (currentView === "home" && typeof window.showInteractiveGuide === "function") {
+      setTimeout(window.showInteractiveGuide, 650);
+    }
   };
 
   if (!screen || prefersReduced) {
@@ -763,8 +778,42 @@ function initOpening() {
   );
 }
 
-window.openBackgroundDossier = function () {
+window.openBackgroundDossier = function (sectionId) {
   openOverlay("background");
+  const body = document.querySelector("#panel-background .glass-modal-body");
+  if (!body) return;
+  if (!sectionId) {
+    body.scrollTop = 0;
+    return;
+  }
+  setTimeout(() => {
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, 160);
+};
+
+window.showInteractiveGuide = function () {
+  const layer = document.getElementById("guideLayer");
+  if (!layer) return;
+  layer.hidden = false;
+  requestAnimationFrame(() => layer.classList.add("is-visible"));
+  if (window.Workshop3D && typeof window.Workshop3D.setGuideVisible === "function") {
+    window.Workshop3D.setGuideVisible(true);
+  }
+};
+
+window.hideInteractiveGuide = function () {
+  const layer = document.getElementById("guideLayer");
+  if (!layer || layer.hidden) return;
+  layer.classList.remove("is-visible");
+  setTimeout(() => {
+    layer.hidden = true;
+  }, 420);
+  if (window.Workshop3D && typeof window.Workshop3D.setGuideVisible === "function") {
+    window.Workshop3D.setGuideVisible(false);
+  }
 };
 
 function closeDossierOrHome() {
@@ -803,6 +852,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      window.hideInteractiveGuide();
       if (activePanelKey) {
         closeDossierOrHome();
       } else if (currentView === "background") {
@@ -810,6 +860,23 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
+
+  const guideDismiss = document.getElementById("guideDismiss");
+  if (guideDismiss) {
+    guideDismiss.addEventListener("click", window.hideInteractiveGuide);
+  }
+
+  const guideReplayBtn = document.getElementById("guideReplayBtn");
+  if (guideReplayBtn) {
+    guideReplayBtn.addEventListener("click", () => {
+      if (currentView !== "home") {
+        window.location.hash = "#/home";
+        setTimeout(window.showInteractiveGuide, 500);
+      } else {
+        window.showInteractiveGuide();
+      }
+    });
+  }
 
   const boardBackBtn = document.getElementById("boardBackBtn");
   if (boardBackBtn) {

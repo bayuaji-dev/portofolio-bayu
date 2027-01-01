@@ -924,7 +924,7 @@ function initWorkshop() {
   }
 
   const sheetGroup = new THREE.Group();
-  sheetGroup.position.set(0, 0.02, 0.072);
+  sheetGroup.position.set(-0.56, 0.0, 0.072);
   sheetGroup.rotation.z = -0.015; // subtle hand-pinned tilt
 
   const sheetFaceMat = new THREE.MeshStandardMaterial({
@@ -967,11 +967,198 @@ function initWorkshop() {
 
   board.add(sheetGroup);
 
+  // =================================================================
+  // New Top-Right Sheet: Organizational Experience (Pengalaman Organisasi)
+  // =================================================================
+  function drawOrgSheetCanvas(lang) {
+    const c = document.createElement("canvas");
+    c.width = 768;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    const isId = lang === "id";
+
+    ctx.fillStyle = "#EFEAE0";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = "rgba(23, 22, 20, 0.045)";
+    ctx.lineWidth = 1;
+    for (let y = 0; y <= c.height; y += 28) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(c.width, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(23, 22, 20, 0.16)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(20, 20, c.width - 40, c.height - 40);
+
+    ctx.fillStyle = "#C88A4B";
+    ctx.font = "600 15px 'IBM Plex Mono', monospace";
+    ctx.fillText(isId ? "PENGALAMAN ORGANISASI" : "ORGANIZATIONAL EXPERIENCE", 38, 56);
+    ctx.fillStyle = "#171614";
+    ctx.fillRect(38, 70, c.width - 76, 1.5);
+
+    ctx.fillStyle = "#171614";
+    ctx.font = "700 20px 'DM Sans', sans-serif";
+    ctx.fillText("BEM REMA Kampus UPI di Purwakarta", 38, 108);
+    ctx.fillStyle = "#C88A4B";
+    ctx.font = "500 15px 'IBM Plex Mono', monospace";
+    ctx.fillText(isId ? "1 thn" : "1 yr", c.width - 105, 108);
+
+    ctx.fillStyle = "#2E2B27";
+    ctx.font = "500 16px 'DM Sans', sans-serif";
+    ctx.fillText("· Organizational Resource Development  (Feb 2026 – Present)", 46, 138);
+    ctx.fillText("· Chief Executive  (Apr 2026 – May 2026)", 46, 166);
+
+    ctx.fillStyle = "rgba(23, 22, 20, 0.12)";
+    ctx.fillRect(38, 190, c.width - 76, 1);
+
+    ctx.fillStyle = "#171614";
+    ctx.font = "700 20px 'DM Sans', sans-serif";
+    ctx.fillText("HIMATRONIKA-AI", 38, 228);
+    ctx.fillStyle = "#C88A4B";
+    ctx.font = "500 15px 'IBM Plex Mono', monospace";
+    ctx.fillText(isId ? "2 thn" : "2 yrs", c.width - 105, 228);
+
+    const himaRoles = [
+      "· Head of Organizational Resource Dev.  (Feb 2026 – Dec 2026)",
+      "· Steering Committee – METASTRO 2026  (Jun 2026 – Oct 2026)",
+      "· Staff of Organizational Development  (Jan 2025 – Jan 2026)",
+      "· Chief Executive – METASTRO 2025  (Jun 2025 – Oct 2025)",
+      "· Event Staff – Trisula Suaka 2025  (Apr 2025 – Jun 2025)",
+      "· Event Staff – Algoritmia 2.0  (Jan 2025 – Mar 2025)"
+    ];
+    ctx.fillStyle = "#2E2B27";
+    ctx.font = "500 16px 'DM Sans', sans-serif";
+    himaRoles.forEach((r, i) => ctx.fillText(r, 46, 262 + i * 32));
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  const orgGroup = new THREE.Group();
+  orgGroup.position.set(0.64, 0.28, 0.082);
+  orgGroup.rotation.z = 0.021;
+  const orgFaceMat = new THREE.MeshStandardMaterial({
+    map: drawOrgSheetCanvas(activeLang),
+    roughness: 0.96,
+    metalness: 0.0
+  });
+  const orgMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(1.02, 0.68, 0.014),
+    [sheetEdgeMat, sheetEdgeMat, sheetEdgeMat, sheetEdgeMat, orgFaceMat, sheetEdgeMat]
+  );
+  orgMesh.userData.keepSharedMat = true;
+  orgMesh.userData.sheetTarget = "bg-org";
+  orgGroup.add(orgMesh);
+  [-0.42, 0.42].forEach((px) => {
+    const pin = new THREE.Mesh(
+      new THREE.SphereGeometry(0.02, 12, 12),
+      new THREE.MeshStandardMaterial({ color: COLORS.brass, roughness: 0.3, metalness: 0.85 })
+    );
+    pin.position.set(px, 0.29, 0.022);
+    orgGroup.add(pin);
+  });
+  board.add(orgGroup);
+
+  // =================================================================
+  // New Bottom-Right Sheet: Certifications (Sertifikasi)
+  // =================================================================
+  function drawCertSheetCanvas(lang) {
+    const c = document.createElement("canvas");
+    c.width = 768;
+    c.height = 384;
+    const ctx = c.getContext("2d");
+    const isId = lang === "id";
+
+    ctx.fillStyle = "#E7DFCF";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = "rgba(23, 22, 20, 0.16)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(20, 20, c.width - 40, c.height - 40);
+
+    ctx.fillStyle = "#C88A4B";
+    ctx.font = "600 16px 'IBM Plex Mono', monospace";
+    ctx.fillText(isId ? "SERTIFIKASI" : "CERTIFICATIONS", 40, 62);
+    ctx.fillStyle = "#171614";
+    ctx.fillRect(40, 78, c.width - 80, 1.5);
+
+    const certs = [
+      "Electrical Concepts",
+      "Introduction To Sensors",
+      "SQL and Relational Databases 101",
+      "Overview of AI — Certificate of Completion"
+    ];
+    certs.forEach((title, i) => {
+      const y = 132 + i * 56;
+      ctx.fillStyle = "#C88A4B";
+      ctx.font = "700 22px monospace";
+      ctx.fillText("✓", 42, y);
+      ctx.fillStyle = "#171614";
+      ctx.font = "600 24px 'DM Sans', sans-serif";
+      ctx.fillText(title, 82, y);
+    });
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  const certEdgeMat = new THREE.MeshStandardMaterial({ color: 0xcfc4b0, roughness: 0.95 });
+  const certGroup = new THREE.Group();
+  certGroup.position.set(0.64, -0.38, 0.088);
+  certGroup.rotation.z = -0.026;
+  const certFaceMat = new THREE.MeshStandardMaterial({
+    map: drawCertSheetCanvas(activeLang),
+    roughness: 0.96,
+    metalness: 0.0
+  });
+  const certMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(1.02, 0.51, 0.014),
+    [certEdgeMat, certEdgeMat, certEdgeMat, certEdgeMat, certFaceMat, certEdgeMat]
+  );
+  certMesh.userData.keepSharedMat = true;
+  certMesh.userData.sheetTarget = "bg-certs";
+  certGroup.add(certMesh);
+
+  const certPin = new THREE.Mesh(
+    new THREE.SphereGeometry(0.02, 12, 12),
+    new THREE.MeshStandardMaterial({ color: COLORS.brass, roughness: 0.3, metalness: 0.85 })
+  );
+  certPin.position.set(0, 0.215, 0.022);
+  certGroup.add(certPin);
+
+  [
+    [-0.43, -0.22, -0.45],
+    [0.43, -0.22, 0.45]
+  ].forEach(([tx, ty, rot]) => {
+    const tape = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.036, 0.004),
+      new THREE.MeshStandardMaterial({ color: 0xe8dfd0, transparent: true, opacity: 0.54, roughness: 0.9 })
+    );
+    tape.position.set(tx, ty, 0.012);
+    tape.rotation.z = rot;
+    certGroup.add(tape);
+  });
+  board.add(certGroup);
+
   function refreshBoardTextures() {
-    const oldMap = sheetFaceMat.map;
+    const oldMain = sheetFaceMat.map;
     sheetFaceMat.map = drawEditorialDossierCanvas(activeLang);
     sheetFaceMat.needsUpdate = true;
-    if (oldMap) oldMap.dispose();
+    if (oldMain) oldMain.dispose();
+
+    const oldOrg = orgFaceMat.map;
+    orgFaceMat.map = drawOrgSheetCanvas(activeLang);
+    orgFaceMat.needsUpdate = true;
+    if (oldOrg) oldOrg.dispose();
+
+    const oldCert = certFaceMat.map;
+    certFaceMat.map = drawCertSheetCanvas(activeLang);
+    certFaceMat.needsUpdate = true;
+    if (oldCert) oldCert.dispose();
   }
 
   portraitImg.onload = () => {
@@ -1227,7 +1414,7 @@ function initWorkshop() {
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
-  function renderTooltip(station, x, y) {
+  function renderTooltip(station, x, y, sheetTarget) {
     if (!tooltip) return;
     if (!station) {
       tooltip.hidden = true;
@@ -1235,7 +1422,13 @@ function initWorkshop() {
     }
     tooltip.hidden = false;
     if (boardMode && station.isBoard) {
-      tooltip.innerHTML = `<div class="tt-title">${activeLang === "id" ? "Buka biodata lengkap" : "Open full bio"}</div>`;
+      const labelMap = {
+        "bg-org": activeLang === "id" ? "Buka pengalaman organisasi" : "Open organizations",
+        "bg-certs": activeLang === "id" ? "Buka sertifikasi" : "Open certifications"
+      };
+      tooltip.innerHTML = `<div class="tt-title">${
+        labelMap[sheetTarget] || (activeLang === "id" ? "Buka biodata lengkap" : "Open full bio")
+      }</div>`;
     } else {
       tooltip.innerHTML = `
         <div class="tt-title">${station.title[activeLang] || station.title.en}</div>
@@ -1253,10 +1446,11 @@ function initWorkshop() {
     const hits = raycaster.intersectObjects(allMeshes, false);
 
     if (boardMode) {
-      const hitSheet = hits.length > 0 && hits[0].object.userData.isDossierSheet;
-      hoveredStation = hitSheet ? hits[0].object.userData.station : null;
-      canvas.style.cursor = hitSheet ? "pointer" : "default";
-      renderTooltip(hoveredStation, e.clientX, e.clientY);
+      const obj = hits.length > 0 ? hits[0].object : null;
+      const isInteractiveSheet = obj && (obj.userData.isDossierSheet || obj.userData.sheetTarget);
+      hoveredStation = isInteractiveSheet ? obj.userData.station : null;
+      canvas.style.cursor = isInteractiveSheet ? "pointer" : "default";
+      renderTooltip(hoveredStation, e.clientX, e.clientY, isInteractiveSheet ? obj.userData.sheetTarget : null);
       return;
     }
 
@@ -1270,11 +1464,20 @@ function initWorkshop() {
 
   canvas.addEventListener("pointerdown", (e) => {
     downPos = { x: e.clientX, y: e.clientY };
+    if (guideVisible && typeof window.hideInteractiveGuide === "function") {
+      window.hideInteractiveGuide();
+    }
     if (flyingTo && !overlayOpen && !boardMode) {
       flyingTo = null;
     }
     if (!hoveredStation && !overlayOpen && !boardMode) canvas.style.cursor = "grabbing";
   });
+
+  canvas.addEventListener("wheel", () => {
+    if (guideVisible && typeof window.hideInteractiveGuide === "function") {
+      window.hideInteractiveGuide();
+    }
+  }, { passive: true });
 
   canvas.addEventListener("pointerup", (e) => {
     if (!running || overlayOpen || introMode) return;
@@ -1286,9 +1489,12 @@ function initWorkshop() {
     const hits = raycaster.intersectObjects(allMeshes, false);
 
     if (boardMode) {
-      if (hits.length > 0 && hits[0].object.userData.isDossierSheet) {
-        if (typeof window.openBackgroundDossier === "function") {
-          window.openBackgroundDossier();
+      if (hits.length > 0) {
+        const obj = hits[0].object;
+        if (obj.userData.isDossierSheet && typeof window.openBackgroundDossier === "function") {
+          window.openBackgroundDossier(null);
+        } else if (obj.userData.sheetTarget && typeof window.openBackgroundDossier === "function") {
+          window.openBackgroundDossier(obj.userData.sheetTarget);
         }
       }
       return;
@@ -1323,6 +1529,49 @@ function initWorkshop() {
   setTimeout(onResize, 120);
 
   // =================================================================
+  // Phase 2: Live 3D-Projected Beacon Dots
+  // =================================================================
+  const guideBeaconsEl = document.getElementById("guideBeacons");
+  let guideVisible = false;
+  const beaconSpecs = [
+    { pos: new THREE.Vector3(-0.22, 1.56, -0.74), label: { en: "Projects", id: "Proyek" }, small: false },
+    { pos: new THREE.Vector3(0.25, 2.75, -1.42), label: { en: "Background", id: "Profil" }, small: false },
+    { pos: new THREE.Vector3(0.62, 1.06, 0.06), label: { en: "Contact", id: "Kontak" }, small: false },
+    { pos: new THREE.Vector3(2.32, 0.22, -0.12), label: null, small: true },
+    { pos: new THREE.Vector3(-2.05, 2.34, -1.25), label: null, small: true },
+    { pos: new THREE.Vector3(-1.24, 1.24, -0.32), label: null, small: true },
+    { pos: new THREE.Vector3(1.12, 1.24, -0.32), label: null, small: true }
+  ];
+  const beaconNodes = beaconSpecs.map((spec) => {
+    const el = document.createElement("div");
+    el.className = `guide-beacon${spec.small ? " is-small" : ""}`;
+    el.innerHTML = `<span class="beacon-ring"></span>${
+      spec.label ? `<span class="beacon-tag">${spec.label[activeLang] || spec.label.en}</span>` : ""
+    }`;
+    if (guideBeaconsEl) guideBeaconsEl.appendChild(el);
+    return { ...spec, el };
+  });
+  const tmpProj = new THREE.Vector3();
+
+  function updateBeacons() {
+    if (!guideVisible || !guideBeaconsEl) return;
+    const w = stage.clientWidth || window.innerWidth;
+    const h = stage.clientHeight || window.innerHeight;
+    beaconNodes.forEach((b) => {
+      tmpProj.copy(b.pos).project(camera);
+      const x = (tmpProj.x * 0.5 + 0.5) * w;
+      const y = (-tmpProj.y * 0.5 + 0.5) * h;
+      b.el.style.left = `${x.toFixed(1)}px`;
+      b.el.style.top = `${y.toFixed(1)}px`;
+    });
+  }
+
+  function setGuideVisible(val) {
+    guideVisible = Boolean(val);
+    if (guideVisible) updateBeacons();
+  }
+
+  // =================================================================
   // Animation Loop
   // =================================================================
   let lastTime = performance.now();
@@ -1337,6 +1586,8 @@ function initWorkshop() {
       firstFrameSent = true;
       window.dispatchEvent(new CustomEvent("workshop3d-ready"));
     }
+
+    if (guideVisible) updateBeacons();
 
     if (flyingTo) {
       const t = Math.min((now - flyingTo.startTime) / flyingTo.duration, 1);
@@ -1500,6 +1751,12 @@ function initWorkshop() {
   function setLanguage(lang) {
     activeLang = lang === "id" ? "id" : "en";
     refreshBoardTextures();
+    beaconNodes.forEach((b) => {
+      if (b.label) {
+        const tag = b.el.querySelector(".beacon-tag");
+        if (tag) tag.textContent = b.label[activeLang] || b.label.en;
+      }
+    });
   }
 
   window.Workshop3D = {
@@ -1510,6 +1767,7 @@ function initWorkshop() {
     setIntroMode,
     focusBoard,
     setOverlayOpen,
+    setGuideVisible,
     setLanguage
   };
 

@@ -72,17 +72,30 @@
       </button>
     </div>
 
-    <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">
-      <span class="lang-opt is-active" data-lang="en">EN</span>
-      <span class="lang-sep">/</span>
-      <span class="lang-opt" data-lang="id">ID</span>
-    </button>
+    <div class="chrome-right">
+      <button type="button" class="guide-replay-btn" id="guideReplayBtn" aria-label="Show interactive guide" title="Guide">?</button>
+      <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">
+        <span class="lang-opt is-active" data-lang="en">EN</span>
+        <span class="lang-sep">/</span>
+        <span class="lang-opt" data-lang="id">ID</span>
+      </button>
+    </div>
   </header>
 
   <!-- Full-Viewport Live 3D Workshop Canvas -->
   <div class="workshop-stage" id="workshopStage">
     <canvas id="workshopCanvas" aria-label="Interactive 3D mechatronics workshop"></canvas>
     <div class="workshop-tooltip" id="workshopTooltip" hidden></div>
+
+    <!-- Phase 2: Live 3D-Projected Guide Layer -->
+    <div class="guide-layer" id="guideLayer" hidden aria-hidden="true">
+      <div class="guide-beacons" id="guideBeacons"></div>
+      <div class="guide-pill" id="guidePill" role="status">
+        <span class="guide-dot" aria-hidden="true"></span>
+        <span class="guide-text" data-i18n="guide.hint">Drag to orbit · Click any glowing object to explore details</span>
+        <button type="button" class="guide-dismiss" id="guideDismiss" data-i18n="guide.gotIt">Got it</button>
+      </div>
+    </div>
 
     <div class="home-overlay" id="homeOverlay">
       <h1 class="home-title">Bayu Aji Wahyu Utomo</h1>
@@ -255,6 +268,44 @@
               <span class="mono-meta focus-tag" data-i18n="bg.focusLabel">2027 Focus</span>
               <p class="focus-text" data-i18n="bg.focusText">Industrial Automation · Instrumentation · Embedded IoT · Control Systems</p>
             </div>
+
+            <div class="bg-block" id="bg-org">
+              <h3 class="block-label" data-i18n="bg.orgTitle">Organizational Experience</h3>
+              <div class="entry">
+                <div class="entry-head">
+                  <h4 class="entry-title">BEM REMA Kampus UPI di Purwakarta</h4>
+                  <span class="mono-meta" data-i18n="bg.bemDur">1 yr</span>
+                </div>
+                <ul class="entry-list">
+                  <li>Organizational Resource Development <span class="mono-meta">· Feb 2026 – Present</span></li>
+                  <li>Chief Executive <span class="mono-meta">· Apr 2026 – May 2026</span></li>
+                </ul>
+              </div>
+              <div class="entry">
+                <div class="entry-head">
+                  <h4 class="entry-title">HIMATRONIKA-AI</h4>
+                  <span class="mono-meta" data-i18n="bg.himaDur">2 yrs</span>
+                </div>
+                <ul class="entry-list">
+                  <li>Head of Organizational Resource Development <span class="mono-meta">· Feb 2026 – Dec 2026</span></li>
+                  <li>Steering Committee – METASTRO 2026 <span class="mono-meta">· Jun 2026 – Oct 2026</span></li>
+                  <li>Staff of Organizational Development <span class="mono-meta">· Jan 2025 – Jan 2026</span></li>
+                  <li>Chief Executive – METASTRO 2025 <span class="mono-meta">· Jun 2025 – Oct 2025</span></li>
+                  <li>Event Staff – Trisula Suaka 2025 <span class="mono-meta">· Apr 2025 – Jun 2025</span></li>
+                  <li>Event Staff – Algoritmia 2.0 <span class="mono-meta">· Jan 2025 – Mar 2025</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="bg-block" id="bg-certs">
+              <h3 class="block-label" data-i18n="bg.certsTitle">Certifications</h3>
+              <ul class="entry-list">
+                <li>Electrical Concepts</li>
+                <li>Introduction To Sensors</li>
+                <li>SQL and Relational Databases 101</li>
+                <li>Overview of AI — Certificate of Completion</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -315,7 +366,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20270102g"></script>
-  <script type="module" src="workshop3d.js?v=20270102g"></script>
+  <script src="script.js?v=20270102h"></script>
+  <script type="module" src="workshop3d.js?v=20270102h"></script>
 </body>
 </html>
