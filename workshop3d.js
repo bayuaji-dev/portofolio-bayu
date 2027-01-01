@@ -178,6 +178,7 @@ function initWorkshop() {
   let hoveredStation = null;
   let flyingTo = null;
   let overlayOpen = false;
+  let introMode = false;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(COLORS.bg);
@@ -679,6 +680,17 @@ function initWorkshop() {
       if (t >= 1) {
         flyingTo = null;
       }
+    } else if (introMode) {
+      // Smooth continuous establishing camera drift around the lit workbench
+      const driftAngle = Math.sin(now * 0.00028) * 0.28;
+      const baseR = 5.9;
+      camera.position.set(
+        Math.sin(0.68 + driftAngle) * baseR,
+        3.25 + Math.sin(now * 0.00038) * 0.14,
+        Math.cos(0.68 + driftAngle) * baseR
+      );
+      controls.target.copy(DEFAULT_TARGET);
+      controls.update();
     } else {
       controls.update();
     }
@@ -784,11 +796,16 @@ function initWorkshop() {
     }
   }
 
+  function setIntroMode(active) {
+    introMode = Boolean(active);
+    controls.enabled = !introMode && !overlayOpen;
+  }
+
   function setLanguage(lang) {
     activeLang = lang === "id" ? "id" : "en";
   }
 
-  window.Workshop3D = { pause, resume, resetCamera, playIntroDolly, setOverlayOpen, setLanguage };
+  window.Workshop3D = { pause, resume, resetCamera, playIntroDolly, setIntroMode, setOverlayOpen, setLanguage };
 
   // Keep the 3D room running smoothly live behind everything
   resume();

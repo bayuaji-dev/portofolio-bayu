@@ -547,14 +547,12 @@ function fallbackCopy(text) {
 
 function initOpening() {
   const screen = document.getElementById("openingScreen");
-  const hud = document.getElementById("openingHud");
-  const inner = document.getElementById("openingInner");
+  const titleWrap = document.getElementById("openingTitleWrap");
   const titleEl = document.getElementById("openingTitle");
-  const statusEl = document.getElementById("openingStatus");
-  const meterFill = document.getElementById("openingMeterFill");
-  const meterPct = document.getElementById("openingMeterPct");
-  const coordsEl = document.getElementById("hudCoords");
-  const enterBtn = document.getElementById("openingEnter");
+  const motesEl = document.getElementById("openingMotes");
+  const orb = document.getElementById("openingEnter");
+  const orbProgress = document.getElementById("orbProgress");
+  const orbPct = document.getElementById("orbPct");
   const overlay = document.getElementById("homeOverlay");
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isFinePointer = window.matchMedia("(pointer: fine)").matches;
@@ -570,54 +568,44 @@ function initOpening() {
     return;
   }
 
-  // 1. Fast kinetic character scramble/decode reveal (~750ms)
-  const finalTitle = (titleEl && titleEl.dataset.text) || "Bayu Aji Wahyu Utomo";
-  const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  if (titleEl) {
-    const startScramble = performance.now();
-    const scrambleDur = 760;
-    const stepScramble = (now) => {
-      const p = Math.min((now - startScramble) / scrambleDur, 1);
-      const locked = Math.floor(p * finalTitle.length);
-      let out = "";
-      for (let i = 0; i < finalTitle.length; i++) {
-        const ch = finalTitle[i];
-        if (ch === " " || i < locked) {
-          out += ch;
-        } else {
-          out += glyphs[Math.floor(Math.random() * glyphs.length)];
-        }
-      }
-      titleEl.textContent = out;
-      if (p < 1) {
-        requestAnimationFrame(stepScramble);
-      } else {
-        titleEl.textContent = finalTitle;
-      }
-    };
-    requestAnimationFrame(stepScramble);
+  // Generate 12 ultra-soft warm dust-mote specks
+  if (motesEl) {
+    for (let i = 0; i < 12; i++) {
+      const speck = document.createElement("span");
+      speck.className = "mote";
+      const size = 2 + Math.random() * 4;
+      speck.style.width = `${size}px`;
+      speck.style.height = `${size}px`;
+      speck.style.left = `${8 + Math.random() * 84}%`;
+      speck.style.top = `${12 + Math.random() * 76}%`;
+      speck.style.opacity = `${(0.18 + Math.random() * 0.32).toFixed(2)}`;
+      speck.style.setProperty("--dur", `${(12 + Math.random() * 12).toFixed(1)}s`);
+      speck.style.setProperty("--dx", `${(Math.random() * 34 - 17).toFixed(0)}px`);
+      speck.style.setProperty("--dy", `${(Math.random() * -30 - 10).toFixed(0)}px`);
+      motesEl.appendChild(speck);
+    }
   }
 
-  // 2. Fast calibration progress beam (00 -> 100% in ~1.15s)
+  // Circular SVG arc progress (0 -> 100%)
+  const CIRC = 2 * Math.PI * 51;
   let pct = 0;
-  let readyDone = false;
+  let ready = false;
   const setProgress = (val) => {
     pct = Math.max(pct, Math.min(100, Math.round(val)));
-    if (meterFill) meterFill.style.width = `${pct}%`;
-    if (meterPct) meterPct.textContent = `${String(pct).padStart(2, "0")}%`;
-    if (pct >= 100 && !readyDone) {
-      readyDone = true;
-      if (statusEl) {
-        statusEl.textContent = "READY";
-        statusEl.classList.add("is-ready");
-      }
+    if (orbProgress) {
+      orbProgress.style.strokeDashoffset = `${(CIRC * (1 - pct / 100)).toFixed(2)}`;
+    }
+    if (orbPct) orbPct.textContent = `${String(pct).padStart(2, "0")}%`;
+    if (pct >= 100 && !ready) {
+      ready = true;
+      if (orb) orb.classList.add("is-ready");
     }
   };
 
   const progStart = performance.now();
-  const progDur = 1150;
+  const progDur = 1100;
   const tickProgress = (now) => {
-    if (readyDone) return;
+    if (ready) return;
     const t = Math.min((now - progStart) / progDur, 1);
     const eased = 1 - Math.pow(1 - t, 3);
     setProgress(eased * 100);
@@ -625,82 +613,84 @@ function initOpening() {
   };
   requestAnimationFrame(tickProgress);
 
-  window.addEventListener(
-    "workshop3d-ready",
-    () => setProgress(100),
-    { once: true }
-  );
+  window.addEventListener("workshop3d-ready", () => setProgress(100), { once: true });
 
-  // 3. Subtle damped desktop mouse parallax & live HUD coordinates
-  let parallaxRaf = 0;
-  let targetX = 0;
-  let targetY = 0;
-  let curX = 0;
-  let curY = 0;
+  // Subtle 3D foreground tilt + metallic title sheen + magnetic orb (desktop only)
   let closed = false;
+  let tiltRaf = 0;
+  let tx = 0;
+  let ty = 0;
+  let cx = 0;
+  let cy = 0;
 
   const onMove = (e) => {
     if (closed) return;
-    const nx = e.clientX / window.innerWidth - 0.5;
-    const ny = e.clientY / window.innerHeight - 0.5;
-    targetX = nx;
-    targetY = ny;
-    if (coordsEl) {
-      coordsEl.textContent = `X:${String(Math.round(e.clientX)).padStart(4, "0")} · Y:${String(Math.round(e.clientY)).padStart(4, "0")}`;
+    tx = e.clientX / window.innerWidth - 0.5;
+    ty = e.clientY / window.innerHeight - 0.5;
+
+    if (titleEl) {
+      const sheen = 30 + (e.clientX / window.innerWidth) * 40;
+      titleEl.style.setProperty("--sheen-a", `${Math.max(0, sheen - 45).toFixed(0)}%`);
+      titleEl.style.setProperty("--sheen-b", `${sheen.toFixed(0)}%`);
     }
-    if (enterBtn) {
-      const r = enterBtn.getBoundingClientRect();
+
+    if (orb) {
+      const r = orb.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2);
       const dy = e.clientY - (r.top + r.height / 2);
       const dist = Math.hypot(dx, dy);
-      if (dist < 110) {
-        enterBtn.style.transform = `translate(${(dx * 0.14).toFixed(1)}px, ${(dy * 0.18).toFixed(1)}px)`;
+      if (dist < 130) {
+        orb.style.transform = `translate(${(dx * 0.16).toFixed(1)}px, ${(dy * 0.16).toFixed(1)}px)`;
       } else {
-        enterBtn.style.transform = "";
+        orb.style.transform = "";
       }
     }
   };
 
   if (isFinePointer) {
     window.addEventListener("mousemove", onMove, { passive: true });
-    const updateParallax = () => {
+    const animateTilt = () => {
       if (closed) return;
-      curX += (targetX - curX) * 0.08;
-      curY += (targetY - curY) * 0.08;
-      if (hud) {
-        hud.style.transform = `translate3d(${(curX * -8).toFixed(2)}px, ${(curY * -8).toFixed(2)}px, 0)`;
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      if (titleWrap) {
+        titleWrap.style.transform = `rotateY(${(cx * -6).toFixed(2)}deg) rotateX(${(cy * 5).toFixed(2)}deg) translate3d(${(cx * -10).toFixed(1)}px, ${(cy * -6).toFixed(1)}px, 0)`;
       }
-      if (inner) {
-        inner.style.transform = `translate3d(${(curX * 10).toFixed(2)}px, ${(curY * 10).toFixed(2)}px, 0)`;
-      }
-      parallaxRaf = requestAnimationFrame(updateParallax);
+      tiltRaf = requestAnimationFrame(animateTilt);
     };
-    parallaxRaf = requestAnimationFrame(updateParallax);
+    tiltRaf = requestAnimationFrame(animateTilt);
   }
 
-  // 4. Cinematic ~850ms "rack focus" exit sequence
+  // Tell 3D scene we are in establishing drift mode
+  if (window.Workshop3D && typeof window.Workshop3D.setIntroMode === "function") {
+    window.Workshop3D.setIntroMode(true);
+  }
+
   const dismiss = () => {
     if (closed) return;
     closed = true;
-    clearTimeout(autoTimer);
-    cancelAnimationFrame(parallaxRaf);
+    cancelAnimationFrame(tiltRaf);
     window.removeEventListener("mousemove", onMove);
-    if (enterBtn) enterBtn.style.transform = "";
+    if (orb) orb.style.transform = "";
+    if (titleWrap) titleWrap.style.transform = "";
 
     setProgress(100);
     screen.classList.add("is-closing");
 
+    if (window.Workshop3D && typeof window.Workshop3D.setIntroMode === "function") {
+      window.Workshop3D.setIntroMode(false);
+    }
     if (window.Workshop3D && typeof window.Workshop3D.playIntroDolly === "function") {
       window.Workshop3D.playIntroDolly();
     }
 
-    setTimeout(revealHome, 520);
-    setTimeout(() => screen.remove(), 900);
+    setTimeout(revealHome, 540);
+    setTimeout(() => screen.remove(), 950);
   };
 
-  // Auto-enter smoothly once calibration finishes (still click/key skippable)
-  const autoTimer = setTimeout(dismiss, 1550);
-  screen.addEventListener("click", dismiss);
+  if (orb) {
+    orb.addEventListener("click", dismiss);
+  }
 
   window.addEventListener(
     "keydown",

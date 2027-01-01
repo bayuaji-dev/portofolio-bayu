@@ -26,35 +26,39 @@
   </script>
 </head>
 <body>
-  <!-- Signature Architectural Opening Screen (frosted-glass live 3D intro) -->
+  <!-- Theatrical Letterbox Opening Screen (sharp live 3D room behind) -->
   <div class="opening" id="openingScreen" role="dialog" aria-modal="true" aria-label="Welcome">
     <div class="opening-scrim" aria-hidden="true"></div>
     <div class="opening-vignette" aria-hidden="true"></div>
-    <div class="opening-grain" aria-hidden="true"></div>
+    <div class="opening-motes" id="openingMotes" aria-hidden="true"></div>
 
-    <!-- Hardware HUD Viewfinder Frame -->
-    <div class="opening-hud" id="openingHud" aria-hidden="true">
-      <span class="hud-bracket hud-tl"></span>
-      <span class="hud-bracket hud-tr"></span>
-      <span class="hud-bracket hud-bl"></span>
-      <span class="hud-bracket hud-br"></span>
-
-      <span class="hud-tick hud-tick-tl">SYS // 01</span>
-      <span class="hud-tick hud-tick-tr">2026 · ID</span>
-      <span class="hud-tick hud-tick-bl">MECHATRONICS &amp; AI</span>
-      <span class="hud-tick hud-tick-br" id="hudCoords">WEBGL · 3D SPACE</span>
+    <!-- Top & bottom cinema letterbox bars -->
+    <div class="letterbox letterbox-top" aria-hidden="true">
+      <div class="letterbox-inner">
+        <span class="letterbox-year">2027</span>
+      </div>
     </div>
+    <div class="letterbox letterbox-bottom" aria-hidden="true"></div>
 
-    <!-- Center Kinetic Title, Calibration Meter & Tactile Enter Trigger -->
-    <div class="opening-inner" id="openingInner">
-      <h1 class="opening-title" id="openingTitle" data-text="Bayu Aji Wahyu Utomo">Bayu Aji Wahyu Utomo</h1>
-      <p class="opening-status" id="openingStatus">INITIALIZING WORKSPACE</p>
-
-      <div class="opening-meter" aria-hidden="true">
-        <div class="opening-meter-track">
-          <div class="opening-meter-fill" id="openingMeterFill"></div>
+    <!-- Asymmetric lower-zone composition -->
+    <div class="opening-stage" id="openingStage">
+      <div class="opening-title-wrap" id="openingTitleWrap">
+        <div class="opening-mask">
+          <h1 class="opening-title" id="openingTitle">Bayu Aji Wahyu Utomo</h1>
         </div>
       </div>
+
+      <button type="button" class="opening-orb" id="openingEnter" aria-label="Enter portfolio">
+        <svg class="orb-ring" viewBox="0 0 108 108" aria-hidden="true">
+          <circle class="orb-track" cx="54" cy="54" r="51" />
+          <circle class="orb-progress" id="orbProgress" cx="54" cy="54" r="51" />
+        </svg>
+        <span class="orb-pct" id="orbPct">00%</span>
+        <span class="orb-label" id="orbLabel">
+          <span data-i18n="opening.enter">Enter</span>
+          <span aria-hidden="true">↗</span>
+        </span>
+      </button>
     </div>
   </div>
 
