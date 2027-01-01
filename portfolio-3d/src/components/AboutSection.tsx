@@ -31,7 +31,7 @@ export function AboutSection() {
 
             <div className="glass-panel mt-10 flex items-center gap-5 rounded-2xl p-5">
               <img
-                src="/assets/profile.jfif"
+                src="/portofolio-bayu/assets/profile.jfif"
                 alt={PROFILE.name}
                 className="h-16 w-16 rounded-xl border border-[#27272A] object-cover"
               />

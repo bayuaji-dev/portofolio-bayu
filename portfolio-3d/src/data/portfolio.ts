@@ -31,7 +31,7 @@ export const PROFILE = {
   email: "bayuajiwahyuutama@gmail.com",
   linkedin: "https://www.linkedin.com/in/bayu-aji-wahyu-utama-43b79b329",
   linkedinLabel: "linkedin.com/in/bayu-aji-wahyu-utama-43b79b329",
-  cvPath: "/assets/CV_Bayu_Aji_Wahyu_Utomo.pdf",
+  cvPath: "/portofolio-bayu/assets/CV_Bayu_Aji_Wahyu_Utomo.pdf",
   university: "Universitas Pendidikan Indonesia",
   degree: "B.Eng. in Mechatronics & Artificial Intelligence — Purwakarta Campus",
   gpa: "3.75 / 4.00",
@@ -67,26 +67,26 @@ export const PROJECTS: ProjectItem[] = [
       "Firebase RTDB",
       "React + Vite",
     ],
-    cover: "/assets/helpband-poster.jpg",
+    cover: "/portofolio-bayu/assets/helpband-poster.jpg",
     featured: true,
     gallery: [
       {
-        src: "/assets/helpband-architecture.jpg",
+        src: "/portofolio-bayu/assets/helpband-architecture.jpg",
         alt: "HelpBand 4-Layer IoT & TinyML Architecture",
         caption: "System Architecture — 4-Layer IoT & TinyML Stack",
       },
       {
-        src: "/assets/helpband-award.jpg",
+        src: "/portofolio-bayu/assets/helpband-award.jpg",
         alt: "Best Project 2026 Award Certificate",
         caption: "Best Project 2026 — IoT × Machine Learning",
       },
       {
-        src: "/assets/helpband-team.jpg",
+        src: "/portofolio-bayu/assets/helpband-team.jpg",
         alt: "HelpBand Team Award Presentation",
         caption: "Team & Award Presentation",
       },
       {
-        src: "/assets/helpband-prototype.jpg",
+        src: "/portofolio-bayu/assets/helpband-prototype.jpg",
         alt: "HelpBand Prototype Hardware Close-Up",
         caption: "Hardware Close-Up — MAX30102 Sensor Slot",
       },
@@ -115,16 +115,16 @@ export const PROJECTS: ProjectItem[] = [
       "DC Motor Actuators",
       "Real-Time Dashboard",
     ],
-    cover: "/assets/iot-pond.jfif",
+    cover: "/portofolio-bayu/assets/iot-pond.jfif",
     coverPosition: "center 72%",
     gallery: [
       {
-        src: "/assets/iot-pond-prototype.jpg",
+        src: "/portofolio-bayu/assets/iot-pond-prototype.jpg",
         alt: "IoT Pond Prototype and Live Dashboard",
         caption: "Hardware Prototype & Live Dashboard",
       },
       {
-        src: "/assets/iot-pond-award.jpg",
+        src: "/portofolio-bayu/assets/iot-pond-award.jpg",
         alt: "Best of the Best Project Award",
         caption: "Best of the Best — Project UAS Award",
       },
@@ -152,19 +152,19 @@ export const PROJECTS: ProjectItem[] = [
       "Design Thinking",
       "Figma UI/UX",
     ],
-    cover: "/assets/jejakbaca-infographic.jpg",
+    cover: "/portofolio-bayu/assets/jejakbaca-infographic.jpg",
     coverPosition: "top center",
     figmaUrl:
       "https://www.figma.com/design/WfrZJ1zjIK4waM3PdRcnSM/readingfootprint?node-id=0-1&t=KTq0QhZANlfQ11f2-1",
     gallery: [
       {
-        src: "/assets/jejakbaca-team.jpg",
+        src: "/portofolio-bayu/assets/jejakbaca-team.jpg",
         alt: "Jejak Baca Team Documentation",
         caption: "Team Documentation — Jejak Baca Project",
         full: true,
       },
       {
-        src: "/assets/jejakbaca-infographic.jpg",
+        src: "/portofolio-bayu/assets/jejakbaca-infographic.jpg",
         alt: "Jejak Baca Full Infographic",
         caption: "Full Infographic — Method, Hardware & Impact (SUS 92.8%)",
         full: true,
@@ -191,11 +191,11 @@ export const PROJECTS: ProjectItem[] = [
       "Hardware Assembly",
       "Mechanical Layout",
     ],
-    cover: "/assets/line-follower.jfif",
+    cover: "/portofolio-bayu/assets/line-follower.jfif",
     coverPosition: "center 55%",
     gallery: [
       {
-        src: "/assets/line-follower-chassis.jpg",
+        src: "/portofolio-bayu/assets/line-follower-chassis.jpg",
         alt: "Line Follower 3D CAD Chassis Model",
         caption: "3D CAD Model — Chassis Design (SolidCraft)",
         full: true,
