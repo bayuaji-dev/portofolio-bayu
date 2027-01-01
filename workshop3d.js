@@ -993,17 +993,24 @@ function initWorkshop() {
   const threshold = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.04, 0.28), brassMat);
   threshold.position.set(0, 0.02, 0.08);
 
-  // Compact enclosed dark-stone entry vestibule behind the rear door (for Scene 1 POV walk-in)
-  const vestMat = new THREE.MeshStandardMaterial({ color: 0x22211f, roughness: 0.92, side: THREE.BackSide });
-  const vestBox = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.6, 4.4), vestMat);
-  vestBox.position.set(0, 1.8, -2.28);
-  const vestFloor = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.4), floorMat);
-  vestFloor.rotation.x = -Math.PI / 2;
-  vestFloor.position.set(0, 0.005, -2.28);
+  // Open-ended stone entry vestibule (NO front wall blocking the oak doors!)
+  const vestMat = new THREE.MeshStandardMaterial({ color: 0x22211f, roughness: 0.92, side: THREE.DoubleSide });
+  const vestW = 3.4; const vestH = 3.6; const vestD = 4.4;
+  const vestZ = -0.18 - vestD / 2;
+  const vestWallL = new THREE.Mesh(new THREE.PlaneGeometry(vestD, vestH), vestMat);
+  vestWallL.rotation.y = Math.PI / 2; vestWallL.position.set(-vestW / 2, vestH / 2, vestZ);
+  const vestWallR = new THREE.Mesh(new THREE.PlaneGeometry(vestD, vestH), vestMat);
+  vestWallR.rotation.y = -Math.PI / 2; vestWallR.position.set(vestW / 2, vestH / 2, vestZ);
+  const vestBack = new THREE.Mesh(new THREE.PlaneGeometry(vestW, vestH), vestMat);
+  vestBack.position.set(0, vestH / 2, -0.18 - vestD);
+  const vestCeil = new THREE.Mesh(new THREE.PlaneGeometry(vestW, vestD), vestMat);
+  vestCeil.rotation.x = Math.PI / 2; vestCeil.position.set(0, vestH, vestZ);
+  const vestFloor = new THREE.Mesh(new THREE.PlaneGeometry(vestW, vestD), floorMat);
+  vestFloor.rotation.x = -Math.PI / 2; vestFloor.position.set(0, 0.005, vestZ);
   const vestLight = new THREE.PointLight(0xffcf96, 5.2, 6.8, 1.6);
   vestLight.position.set(0, 1.85, -1.65);
 
-  rearDoorGroup.add(doorFrame, doorArch, leftDoorPivot, rightDoorPivot, threshold, vestBox, vestFloor, vestLight);
+  rearDoorGroup.add(doorFrame, doorArch, leftDoorPivot, rightDoorPivot, threshold, vestWallL, vestWallR, vestBack, vestCeil, vestFloor, vestLight);
 
   // Two warm wall sconces flanking the rear door
   [-1.32, 1.32].forEach((sx) => {
